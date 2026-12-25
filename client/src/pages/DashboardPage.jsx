@@ -1,0 +1,197 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Activity,
+  ShieldAlert,
+  FileWarning,
+  AlertOctagon,
+  ArrowRight,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
+import { AppLayout } from '../components/AppLayout.jsx';
+import { VerdictBadge, RecoveryModeBadge, CriticalityBadge } from '../components/Badges.jsx';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { api, getApiError } from '../api/client.js';
+import { formatDateTime } from '../utils/format.js';
+
+export function DashboardPage() {
+  const { activeWorkspaceId, activeWorkspace } = useAuth();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    if (!activeWorkspaceId) return;
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.get(`/workspaces/${activeWorkspaceId}/dashboard`);
+      setData(res.data);
+    } catch (err) {
+      setError(getApiError(err, 'Failed to load dashboard.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [activeWorkspaceId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const metrics = data?.metrics || {
+    activeReleases: 0,
+    blockedReleases: 0,
+    unprovenRecoveryClaims: 0,
+    releasesWithIrreversibleSteps: 0,
+  };
+
+  return (
+    <AppLayout>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div className="font-mono text-xs uppercase tracking-widest text-lime mb-1">
+            {activeWorkspace?.name || 'Workspace'}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Release Safety Overview</h1>
+          <p className="text-sm text-steel mt-1">
+            Real-time deterministic readiness computed from your release step graphs and evidence.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={load}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-charcoal text-xs font-mono text-steel hover:text-bone hover:border-lime/40 transition"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite text-sm font-semibold hover:bg-lime-dim transition"
+          >
+            <Plus className="w-4 h-4" />
+            New Release
+          </Link>
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="mb-6 rounded-lg border border-vermilion/40 bg-vermilion/10 px-4 py-3 text-sm text-vermilion">
+          {error}
+        </div>
+      )}
+
+      {/* Metrics Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {[
+          { label: 'Active Releases', value: metrics.activeReleases, icon: Activity, cls: 'text-lime' },
+          { label: 'Blocked Releases', value: metrics.blockedReleases, icon: ShieldAlert, cls: 'text-vermilion' },
+          { label: 'Unproven Claims', value: metrics.unprovenRecoveryClaims, icon: FileWarning, cls: 'text-amber' },
+          {
+            label: 'Irreversible Steps',
+            value: metrics.releasesWithIrreversibleSteps,
+            icon: AlertOctagon,
+            cls: 'text-vermilion',
+          },
+        ].map(({ label, value, icon: Icon, cls }) => (
+          <div key={label} className="rounded-xl bg-charcoal border border-border p-5">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-wider text-steel">{label}</span>
+              <Icon className={`w-4 h-4 ${cls}`} />
+            </div>
+            <div className="text-3xl font-mono font-bold text-bone">
+              {loading && !data ? '—' : value}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Releases Table */}
+      <div className="rounded-xl bg-charcoal border border-border overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+          <div>
+            <h2 className="font-semibold text-bone">Recent Releases</h2>
+            <p className="text-xs text-steel mt-0.5">Select a release to inspect its rollback frontier and recovery plan.</p>
+          </div>
+          <Link to="/services" className="text-xs font-mono text-lime hover:underline">
+            View services →
+          </Link>
+        </div>
+
+        {loading && !data ? (
+          <div className="p-10 text-center text-sm font-mono text-steel">Loading releases...</div>
+        ) : data?.recentReleases?.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border bg-surface/50 text-[11px] font-mono uppercase tracking-wider text-steel">
+                  <th className="py-3 px-5">Release</th>
+                  <th className="py-3 px-5">Service</th>
+                  <th className="py-3 px-5">Transition</th>
+                  <th className="py-3 px-5">Verdict</th>
+                  <th className="py-3 px-5">Recovery</th>
+                  <th className="py-3 px-5">Evidence</th>
+                  <th className="py-3 px-5 text-right">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border text-sm">
+                {data.recentReleases.map((rel) => (
+                  <tr key={rel._id} className="hover:bg-surface/40 transition group">
+                    <td className="py-3.5 px-5">
+                      <Link to={`/releases/${rel._id}`} className="block">
+                        <div className="font-mono font-semibold text-bone group-hover:text-lime transition flex items-center gap-1.5">
+                          <span>{rel.releaseKey}</span>
+                          <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition" />
+                        </div>
+                        <div className="text-xs text-steel truncate max-w-[260px]">{rel.title}</div>
+                      </Link>
+                    </td>
+                    <td className="py-3.5 px-5 whitespace-nowrap">
+                      <div className="font-mono text-xs text-bone">{rel.serviceName}</div>
+                      <div className="mt-1">
+                        <CriticalityBadge value={rel.serviceCriticality} />
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-5 font-mono text-xs text-steel whitespace-nowrap">
+                      {rel.fromVersion} <span className="text-lime">→</span> {rel.toVersion}
+                    </td>
+                    <td className="py-3.5 px-5 whitespace-nowrap">
+                      <VerdictBadge verdict={rel.analysis?.verdict || rel.status} />
+                    </td>
+                    <td className="py-3.5 px-5 whitespace-nowrap">
+                      <RecoveryModeBadge mode={rel.analysis?.recoveryMode || 'UNKNOWN'} />
+                    </td>
+                    <td className="py-3.5 px-5 font-mono text-xs whitespace-nowrap">
+                      <span
+                        className={
+                          (rel.analysis?.evidenceCoverage ?? 0) === 100 ? 'text-lime' : 'text-amber'
+                        }
+                      >
+                        {rel.analysis?.evidenceCoverage ?? 0}%
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-5 font-mono text-xs text-steel text-right whitespace-nowrap">
+                      {formatDateTime(rel.updatedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-12 text-center">
+            <p className="text-sm text-steel mb-4">No releases yet. Create a service and model your first release.</p>
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite text-sm font-semibold hover:bg-lime-dim transition"
+            >
+              <Plus className="w-4 h-4" />
+              Go to Services
+            </Link>
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}
