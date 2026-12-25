@@ -50,6 +50,28 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (err.code === 8000 || err.name === 'MongoServerError' && /auth/i.test(err.message || '')) {
+    return res.status(503).json({
+      error: {
+        code: 'DATABASE_AUTH_FAILED',
+        message: 'Database authentication failed. Check MONGODB_URI username/password in your environment variables.',
+      },
+    });
+  }
+
+  if (
+    err.name === 'MongooseServerSelectionError' ||
+    err.name === 'MongoNetworkError' ||
+    err.name === 'MongoTimeoutError'
+  ) {
+    return res.status(503).json({
+      error: {
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Cannot reach MongoDB. Verify MONGODB_URI and Atlas Network Access (allow 0.0.0.0/0 for Vercel).',
+      },
+    });
+  }
+
   if (!env.isTest) {
     console.error('Unhandled server error:', err);
   }
