@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0b0d0f;
+    color: #f2f1ec;
+  }
+
+  * {
+    border-color: #252a32;
+  }
+
+  :focus-visible {
+    outline: 2px solid #c6f135;
+    outline-offset: 2px;
+  }
+}
+
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.frontier-glow {
+  box-shadow: 0 0 24px rgba(198, 241, 53, 0.16);
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    border-color: #d1d5db !important;
+    color: #111111 !important;
+  }
+}
