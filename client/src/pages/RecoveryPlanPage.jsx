@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Printer, CheckCircle2, AlertTriangle, RotateCcw, ShieldAlert, Clock } from 'lucide-react';
+import { ArrowLeft, Printer, CheckCircle2, AlertTriangle, RotateCcw, ShieldAlert, Clock, Download, Copy, Check } from 'lucide-react';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { VerdictBadge, RecoveryModeBadge, ReversibilityBadge } from '../components/Badges.jsx';
 import { api, getApiError } from '../api/client.js';
@@ -11,6 +11,7 @@ export function RecoveryPlanPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -31,6 +32,45 @@ export function RecoveryPlanPage() {
 
   const plan = data?.plan;
 
+  const handleExportJson = () => {
+    if (!plan) return;
+    const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(plan.releaseKey || 'release').toLowerCase()}-recovery-plan.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyMarkdown = async () => {
+    if (!plan) return;
+    const lines = [
+      `# ${plan.releaseKey} — ${plan.title}`,
+      `Service: ${data.service?.name || '—'} | ${plan.fromVersion} → ${plan.toVersion}`,
+      `Verdict: **${plan.verdict}** | Recovery Mode: **${plan.recoveryMode}** | Evidence Coverage: **${plan.evidenceCoverage}%**`,
+      '',
+      `## Before Rollback Frontier (${plan.beforeFrontier.label})`,
+      ...plan.beforeFrontier.steps.map(
+        (s) => `- **Undo Step ${s.position} (${s.title})** [${s.reversibility}]: ${s.actionSummary}`
+      ),
+      '',
+      `## After Rollback Frontier (${plan.afterFrontier.label})`,
+      ...(plan.afterFrontier.steps.length
+        ? plan.afterFrontier.steps.map(
+            (s) => `- **Step ${s.position} (${s.title})** [${s.reversibility}]: ${s.actionSummary}`
+          )
+        : ['- All steps remain within the rollback frontier.']),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   return (
     <AppLayout>
       <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -40,12 +80,29 @@ export function RecoveryPlanPage() {
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Release Timeline
         </Link>
-        <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-charcoal text-xs font-mono text-bone hover:border-lime/40 transition"
-        >
-          <Printer className="w-3.5 h-3.5" /> Print Recovery Plan
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleCopyMarkdown}
+            disabled={!plan}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-charcoal text-xs font-mono text-bone hover:border-lime/40 transition disabled:opacity-50"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-lime" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copied MD' : 'Copy Markdown'}
+          </button>
+          <button
+            onClick={handleExportJson}
+            disabled={!plan}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-charcoal text-xs font-mono text-bone hover:border-lime/40 transition disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" /> Export JSON
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-lime text-graphite text-xs font-semibold hover:bg-lime-dim transition"
+          >
+            <Printer className="w-3.5 h-3.5" /> Print Plan
+          </button>
+        </div>
       </div>
 
       {loading ? (

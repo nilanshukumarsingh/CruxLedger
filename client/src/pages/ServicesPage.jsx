@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Boxes, ArrowRight, X, Database } from 'lucide-react';
+import { Plus, Boxes, ArrowRight, X, Database, Search } from 'lucide-react';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { CriticalityBadge } from '../components/Badges.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -12,6 +12,7 @@ export function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [query, setQuery] = useState('');
 
   const [form, setForm] = useState({
     name: '',
@@ -75,6 +76,15 @@ export function ServicesPage() {
   };
 
   const canEdit = activeWorkspace?.role === 'OWNER' || activeWorkspace?.role === 'EDITOR';
+  const filteredServices = services.filter((svc) => {
+    if (!query.trim()) return true;
+    const q = query.trim().toLowerCase();
+    return (
+      svc.name.toLowerCase().includes(q) ||
+      (svc.owner || '').toLowerCase().includes(q) ||
+      (svc.runtime || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
     <AppLayout>
@@ -86,15 +96,32 @@ export function ServicesPage() {
             Register production services to track releases, versions, and state-transition graphs.
           </p>
         </div>
-        {canEdit && (
-          <button
-            onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite text-sm font-semibold hover:bg-lime-dim transition"
-          >
-            <Plus className="w-4 h-4" />
-            New Service
-          </button>
-        )}
+        <div className="flex items-center gap-2.5">
+          {services.length > 0 && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-steel absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="service-search"
+                name="serviceSearch"
+                aria-label="Filter services"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter services..."
+                className="w-44 sm:w-52 pl-8 pr-3 py-2 rounded-md bg-charcoal border border-border text-xs font-mono text-bone placeholder:text-steel/60 focus:border-lime focus:outline-none"
+              />
+            </div>
+          )}
+          {canEdit && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite text-sm font-semibold hover:bg-lime-dim transition whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              New Service
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -123,7 +150,15 @@ export function ServicesPage() {
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {services.map((svc) => (
+          {filteredServices.length === 0 ? (
+            <div className="md:col-span-2 lg:col-span-3 rounded-xl bg-charcoal border border-border p-10 text-center text-sm text-steel">
+              No services match <span className="font-mono text-bone">"{query}"</span>.{' '}
+              <button type="button" onClick={() => setQuery('')} className="text-lime font-mono hover:underline ml-1">
+                Clear filter
+              </button>
+            </div>
+          ) : (
+            filteredServices.map((svc) => (
             <Link
               key={svc._id}
               to={`/services/${svc._id}`}
@@ -172,7 +207,7 @@ export function ServicesPage() {
                 )}
               </div>
             </Link>
-          ))}
+          )))}
         </div>
       )}
 

@@ -227,8 +227,8 @@ export function ReleaseDetailPage() {
       </div>
 
       {/* Release Header */}
-      <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-5 sm:p-6 mb-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-4 sm:p-5 mb-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <span className="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-surface border border-border text-lime">
@@ -241,35 +241,35 @@ export function ReleaseDetailPage() {
                 {release.environment}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-bone mt-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-bone mt-2">
               {release.title}
             </h1>
             {release.description && (
-              <p className="text-sm text-steel mt-1.5 max-w-3xl leading-relaxed">{release.description}</p>
+              <p className="text-sm text-steel mt-1 max-w-3xl leading-relaxed">{release.description}</p>
             )}
           </div>
           <VerdictBadge verdict={analysis.verdict || release.status} size="lg" />
         </div>
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-border/80">
-          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-4 border-t border-border/80">
+          <div className="px-3 py-2 rounded-lg bg-surface/70 border border-border">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Total Steps</div>
-            <div className="font-mono text-lg font-bold text-bone tabular-nums mt-0.5">{steps.length}</div>
+            <div className="font-mono text-base font-bold text-bone tabular-nums mt-0.5">{steps.length}</div>
           </div>
-          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+          <div className="px-3 py-2 rounded-lg bg-surface/70 border border-border">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Rollback Safe</div>
-            <div className="font-mono text-lg font-bold text-lime tabular-nums mt-0.5">{beforeCount}</div>
+            <div className="font-mono text-base font-bold text-lime tabular-nums mt-0.5">{beforeCount}</div>
           </div>
-          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+          <div className="px-3 py-2 rounded-lg bg-surface/70 border border-border">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">After Frontier</div>
-            <div className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${afterCount > 0 ? 'text-vermilion' : 'text-steel'}`}>
+            <div className={`font-mono text-base font-bold tabular-nums mt-0.5 ${afterCount > 0 ? 'text-vermilion' : 'text-steel'}`}>
               {afterCount}
             </div>
           </div>
-          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+          <div className="px-3 py-2 rounded-lg bg-surface/70 border border-border">
             <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Pre-Frontier Undo</div>
-            <div className="font-mono text-lg font-bold text-bone tabular-nums mt-0.5">
+            <div className="font-mono text-base font-bold text-bone tabular-nums mt-0.5">
               {formatMinutes(preFrontierMinutes)}
             </div>
           </div>

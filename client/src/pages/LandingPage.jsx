@@ -198,13 +198,13 @@ function InteractiveFrontierPreview() {
 
       {/* Live metrics strip */}
       <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-graphite/70">
-        <div className="px-4 py-3">
+        <div className="px-4 py-2">
           <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Frontier</div>
           <div className="font-mono text-sm font-semibold text-lime mt-0.5 tabular-nums">
             {result.frontier ? `Step ${result.frontier.pos}` : 'None'}
           </div>
         </div>
-        <div className="px-4 py-3">
+        <div className="px-4 py-2">
           <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Recovery Mode</div>
           <div
             className={`font-mono text-sm font-semibold mt-0.5 ${
@@ -218,7 +218,7 @@ function InteractiveFrontierPreview() {
             {result.mode.replace('_', ' ')}
           </div>
         </div>
-        <div className="px-4 py-3">
+        <div className="px-4 py-2">
           <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Evidence</div>
           <div className="flex items-center gap-2 mt-0.5">
             <span className={`font-mono text-sm font-semibold tabular-nums ${result.coverage === 100 ? 'text-lime' : 'text-amber'}`}>
@@ -235,7 +235,7 @@ function InteractiveFrontierPreview() {
       </div>
 
       {/* Interactive Timeline with continuous vertical rail */}
-      <div className="relative p-3.5 space-y-1">
+      <div className="relative px-3.5 py-2.5 space-y-0.5">
         {steps.map((step, idx) => {
           const isCrux = result.crux?.pos === step.pos;
           const isAfter = result.crux ? step.pos >= result.crux.pos : false;
@@ -450,7 +450,7 @@ export function LandingPage() {
 
       {/* Hero Section with Atmospheric Glow */}
       <div className="bg-hero-glow border-b border-border/70">
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 lg:pt-10 lg:pb-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal/90 border border-border card-bevel text-xs font-mono text-lime">
