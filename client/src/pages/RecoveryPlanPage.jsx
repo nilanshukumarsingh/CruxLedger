@@ -108,7 +108,7 @@ export function RecoveryPlanPage() {
                       <ReversibilityBadge value={s.reversibility} />
                     </div>
                     <p className="text-sm text-bone/85 leading-relaxed">{s.actionSummary}</p>
-                    <div className="mt-2 flex items-center gap-3 text-[11px] font-mono">
+                    <div className="mt-2 flex items-center gap-2 text-[11px] font-mono flex-wrap">
                       {s.actionVerified ? (
                         <span className="inline-flex items-center gap-1 text-lime">
                           <CheckCircle2 className="w-3 h-3" /> Documented action
@@ -118,7 +118,10 @@ export function RecoveryPlanPage() {
                           <AlertTriangle className="w-3 h-3" /> Action unverified
                         </span>
                       )}
-                      <span className="text-steel">Evidence attached: {s.evidenceCount}</span>
+                      <span className="text-steel/50">·</span>
+                      <span className={s.evidenceRequired && s.evidenceCount === 0 ? 'text-vermilion' : 'text-steel'}>
+                        Evidence attached: {s.evidenceCount}
+                      </span>
                     </div>
                   </div>
                 ))
@@ -155,9 +158,13 @@ export function RecoveryPlanPage() {
                       <ReversibilityBadge value={s.reversibility} />
                     </div>
                     <p className="text-sm text-bone/85 leading-relaxed">{s.actionSummary}</p>
-                    <div className="mt-2 flex items-center gap-3 text-[11px] font-mono">
+                    <div className="mt-2 flex items-center gap-2 text-[11px] font-mono flex-wrap">
                       <span className="text-steel">Domain: {s.domain}</span>
-                      <span className="text-steel">Evidence attached: {s.evidenceCount}</span>
+                      <span className="text-steel/50">·</span>
+                      <span className={s.evidenceRequired && s.evidenceCount === 0 ? 'text-vermilion font-medium' : 'text-steel'}>
+                        Evidence attached: {s.evidenceCount}
+                        {s.evidenceRequired && s.evidenceCount === 0 ? ' (required)' : ''}
+                      </span>
                     </div>
                   </div>
                 ))

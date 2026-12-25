@@ -107,10 +107,10 @@ export function LoginPage() {
             <button
               type="button"
               onClick={fillDemo}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-surface border border-border px-3 py-2 text-xs font-mono text-bone/90 hover:border-lime/40 hover:text-lime transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-surface border border-border px-3 py-2.5 text-xs font-mono text-bone/90 whitespace-nowrap hover:border-lime/40 hover:text-lime transition"
             >
-              <Terminal className="w-3.5 h-3.5 text-lime" />
-              Fill seeded demo credentials (demo@cruxledger.dev)
+              <Terminal className="w-3.5 h-3.5 text-lime shrink-0" />
+              <span>Use demo · demo@cruxledger.dev</span>
             </button>
           </div>
         </div>

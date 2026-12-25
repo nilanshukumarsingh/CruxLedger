@@ -97,22 +97,23 @@ export function DashboardPage() {
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Active Releases', value: metrics.activeReleases, icon: Activity, cls: 'text-lime' },
-          { label: 'Blocked Releases', value: metrics.blockedReleases, icon: ShieldAlert, cls: 'text-vermilion' },
-          { label: 'Unproven Claims', value: metrics.unprovenRecoveryClaims, icon: FileWarning, cls: 'text-amber' },
+          { label: 'Active Releases', value: metrics.activeReleases, icon: Activity, cls: 'text-lime', valCls: 'text-bone' },
+          { label: 'Blocked Releases', value: metrics.blockedReleases, icon: ShieldAlert, cls: 'text-vermilion', valCls: metrics.blockedReleases > 0 ? 'text-vermilion' : 'text-bone' },
+          { label: 'Unproven Claims', value: metrics.unprovenRecoveryClaims, icon: FileWarning, cls: 'text-amber', valCls: metrics.unprovenRecoveryClaims > 0 ? 'text-amber' : 'text-bone' },
           {
             label: 'Irreversible Releases',
             value: metrics.releasesWithIrreversibleSteps,
             icon: AlertOctagon,
             cls: 'text-vermilion',
+            valCls: metrics.releasesWithIrreversibleSteps > 0 ? 'text-vermilion' : 'text-bone',
           },
-        ].map(({ label, value, icon: Icon, cls }) => (
+        ].map(({ label, value, icon: Icon, cls, valCls }) => (
           <div key={label} className="rounded-xl bg-charcoal border border-border card-bevel p-5 hover:border-border/90 transition">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-steel">{label}</span>
               <Icon className={`w-4 h-4 ${cls}`} />
             </div>
-            <div className="text-3xl font-mono font-bold text-bone tabular-nums">
+            <div className={`text-3xl font-mono font-bold tabular-nums ${valCls}`}>
               {loading && !data ? '—' : value}
             </div>
           </div>
@@ -130,6 +131,9 @@ export function DashboardPage() {
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-steel absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                id="release-search"
+                name="releaseSearch"
+                aria-label="Filter releases by key, title, or service"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -201,13 +205,31 @@ export function DashboardPage() {
                       <RecoveryModeBadge mode={rel.analysis?.recoveryMode || 'UNKNOWN'} />
                     </td>
                     <td className="py-3.5 px-5 font-mono text-xs whitespace-nowrap">
-                      <span
-                        className={
-                          (rel.analysis?.evidenceCoverage ?? 0) === 100 ? 'text-lime' : 'text-amber'
-                        }
-                      >
-                        {rel.analysis?.evidenceCoverage ?? 0}%
-                      </span>
+                      <div className="w-20">
+                        <span
+                          className={`tabular-nums ${
+                            (rel.analysis?.evidenceCoverage ?? 0) === 100
+                              ? 'text-lime'
+                              : (rel.analysis?.evidenceCoverage ?? 0) === 0
+                                ? 'text-vermilion'
+                                : 'text-amber'
+                          }`}
+                        >
+                          {rel.analysis?.evidenceCoverage ?? 0}%
+                        </span>
+                        <div className="mt-1 h-1 w-full rounded-full bg-surface overflow-hidden">
+                          <div
+                            className={`h-full transition-all duration-300 ${
+                              (rel.analysis?.evidenceCoverage ?? 0) === 100
+                                ? 'bg-lime'
+                                : (rel.analysis?.evidenceCoverage ?? 0) === 0
+                                  ? 'bg-vermilion'
+                                  : 'bg-amber'
+                            }`}
+                            style={{ width: `${rel.analysis?.evidenceCoverage ?? 0}%` }}
+                          />
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3.5 px-5 font-mono text-xs text-steel text-right whitespace-nowrap">
                       {formatDateTime(rel.updatedAt)}

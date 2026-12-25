@@ -235,7 +235,7 @@ function InteractiveFrontierPreview() {
       </div>
 
       {/* Interactive Timeline with continuous vertical rail */}
-      <div className="relative p-4 space-y-1.5">
+      <div className="relative p-3.5 space-y-1">
         {steps.map((step, idx) => {
           const isCrux = result.crux?.pos === step.pos;
           const isAfter = result.crux ? step.pos >= result.crux.pos : false;
@@ -243,7 +243,7 @@ function InteractiveFrontierPreview() {
           return (
             <React.Fragment key={step.pos}>
               {isCrux && (
-                <div className="py-2 flex items-center gap-2.5 relative z-10" aria-label="Rollback frontier line">
+                <div className="py-1.5 flex items-center gap-2.5 relative z-10" aria-label="Rollback frontier line">
                   <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/15 via-lime to-lime/40" />
                   <span className="font-mono text-[10px] font-bold tracking-[0.22em] text-lime px-2.5 py-0.5 rounded border border-lime/50 bg-graphite frontier-glow">
                     ROLLBACK FRONTIER
@@ -281,7 +281,7 @@ function InteractiveFrontierPreview() {
 
                 {/* Step pill card */}
                 <div
-                  className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition-all ${
+                  className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-xs transition-all ${
                     isCrux
                       ? 'bg-vermilion/[0.09] border-vermilion/50 text-bone'
                       : isAfter
@@ -319,8 +319,8 @@ function InteractiveFrontierPreview() {
       </div>
 
       {/* Interactive Controls */}
-      <div className="px-4 py-3.5 border-t border-border bg-graphite/90">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+      <div className="px-3.5 py-3 border-t border-border bg-graphite/90">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">
             Simulate release changes live
           </div>
@@ -334,50 +334,50 @@ function InteractiveFrontierPreview() {
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => setStep4Unknown((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
               step4Unknown
                 ? 'bg-vermilion/15 border-vermilion/50 text-vermilion'
                 : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step4Unknown ? '✓ Step 4 UNKNOWN' : 'Mark Step 4 UNKNOWN'}
+            {step4Unknown ? '✓ Step 4 UNKNOWN' : 'Step 4 UNKNOWN'}
           </button>
           <button
             type="button"
             onClick={() => setStep6Compatible((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
               step6Compatible
                 ? 'bg-lime/15 border-lime/50 text-lime'
                 : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step6Compatible ? '✓ Step 6 Old-ver OK' : 'Make Step 6 Compatible'}
+            {step6Compatible ? '✓ Step 6 Old-ver OK' : 'Step 6 Compatible'}
           </button>
           <button
             type="button"
             onClick={() => setStep6Evidence((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
               step6Evidence
                 ? 'bg-lime/15 border-lime/50 text-lime'
                 : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step6Evidence ? '✓ Step 6 Proof' : '+ Step 6 Evidence'}
+            {step6Evidence ? '✓ Step 6 Proof' : '+ Step 6 Proof'}
           </button>
           <button
             type="button"
             onClick={() => setStep7Evidence((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
               step7Evidence
                 ? 'bg-lime/15 border-lime/50 text-lime'
                 : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step7Evidence ? '✓ Step 7 Proof' : '+ Step 7 Evidence'}
+            {step7Evidence ? '✓ Step 7 Proof' : '+ Step 7 Proof'}
           </button>
         </div>
 
@@ -450,7 +450,7 @@ export function LandingPage() {
 
       {/* Hero Section with Atmospheric Glow */}
       <div className="bg-hero-glow border-b border-border/70">
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 lg:pt-10 lg:pb-16">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal/90 border border-border card-bevel text-xs font-mono text-lime">
@@ -608,7 +608,7 @@ export function LandingPage() {
       {/* Strategic Pipeline / Architecture */}
       <section id="architecture" className="border-t border-border py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
+          <div className="max-w-3xl mb-10">
             <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">Where CruxLedger sits</div>
             <h2 className="text-3xl font-bold tracking-tight">Between understanding change and executing it.</h2>
           </div>
@@ -644,7 +644,7 @@ export function LandingPage() {
                   <p className="text-sm text-steel mt-2 leading-relaxed">{node.desc}</p>
                 </div>
                 {idx < 3 && (
-                  <div className="hidden lg:flex items-center justify-center text-steel/60">
+                  <div className="hidden lg:flex items-center justify-center text-lime/70">
                     <ChevronRight className="w-5 h-5" />
                   </div>
                 )}
@@ -668,7 +668,7 @@ export function LandingPage() {
                 <tr className="border-b border-border bg-surface/60 text-[11px] font-mono uppercase tracking-wider text-steel">
                   <th className="py-3.5 px-5">Product / Approach</th>
                   <th className="py-3.5 px-5">Primary Focus</th>
-                  <th className="py-3.5 px-5">Where CruxLedger Differs</th>
+                  <th className="py-3.5 px-5 text-lime">Where CruxLedger Differs</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">

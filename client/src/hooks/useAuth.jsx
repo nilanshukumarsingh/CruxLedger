@@ -12,6 +12,13 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const hydrate = useCallback(async () => {
+    const token = localStorage.getItem('cruxledger_token');
+    if (!token) {
+      setUser(null);
+      setWorkspaces([]);
+      setLoading(false);
+      return;
+    }
     try {
       const { data } = await api.get('/auth/me');
       setUser(data.user);

@@ -616,13 +616,13 @@ export function ReleaseDetailPage() {
 
         {/* RIGHT 4 cols (~35%) Verdict Panel */}
         <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-6">
-          <div className="rounded-xl bg-charcoal border border-border p-5 space-y-5 shadow-panel">
-            <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="rounded-xl bg-charcoal border border-border panel-bevel p-4 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <span className="font-mono text-xs uppercase tracking-widest text-steel">Release Verdict</span>
               <VerdictBadge verdict={analysis.verdict || release.status} />
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
                 <div className="text-[11px] font-mono uppercase tracking-wider text-steel">Rollback Safe Through</div>
                 <div className="text-base font-semibold text-lime font-mono mt-0.5">

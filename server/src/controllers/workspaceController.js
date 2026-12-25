@@ -6,7 +6,7 @@ export const getDashboard = asyncHandler(async (req, res) => {
 
   const [services, releases] = await Promise.all([
     Service.find({ workspaceId }).lean(),
-    Release.find({ workspaceId }).sort({ updatedAt: -1 }).lean(),
+    Release.find({ workspaceId }).sort({ releaseKey: -1, updatedAt: -1 }).lean(),
   ]);
 
   const serviceById = new Map(services.map((s) => [String(s._id), s]));

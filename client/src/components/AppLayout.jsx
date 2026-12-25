@@ -66,29 +66,37 @@ export function AppLayout({ children }) {
 
         {/* Workspace Switcher */}
         <div className="px-4 py-4 border-b border-border">
-          <label htmlFor="ws-select" className="block text-[10px] font-mono uppercase tracking-[0.18em] text-steel mb-1.5">
-            Workspace
-          </label>
           {workspaces.length > 1 ? (
-            <select
-              id="ws-select"
-              value={activeWorkspace?.id || ''}
-              onChange={(e) => selectWorkspace(e.target.value)}
-              className="w-full bg-surface border border-border rounded-md px-2.5 py-2 text-sm text-bone focus:border-lime focus:outline-none"
-            >
-              {workspaces.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name}
-                </option>
-              ))}
-            </select>
+            <>
+              <label htmlFor="ws-select" className="block text-[10px] font-mono uppercase tracking-[0.18em] text-steel mb-1.5">
+                Workspace
+              </label>
+              <select
+                id="ws-select"
+                name="workspace"
+                value={activeWorkspace?.id || ''}
+                onChange={(e) => selectWorkspace(e.target.value)}
+                className="w-full bg-surface border border-border rounded-md px-2.5 py-2 text-sm text-bone focus:border-lime focus:outline-none"
+              >
+                {workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
+            </>
           ) : (
-            <div className="px-2.5 py-2 rounded-md bg-surface border border-border card-bevel flex items-center justify-between gap-2">
-              <span className="text-sm text-bone font-medium truncate">
-                {activeWorkspace?.name || 'No Workspace'}
-              </span>
-              <span className="w-2 h-2 rounded-full bg-lime shrink-0" title="Active workspace" />
-            </div>
+            <>
+              <div className="block text-[10px] font-mono uppercase tracking-[0.18em] text-steel mb-1.5">
+                Workspace
+              </div>
+              <div className="px-2.5 py-2 rounded-md bg-surface border border-border card-bevel flex items-center justify-between gap-2">
+                <span className="text-sm text-bone font-medium truncate">
+                  {activeWorkspace?.name || 'No Workspace'}
+                </span>
+                <span className="w-2 h-2 rounded-full bg-lime shrink-0" title="Active workspace" />
+              </div>
+            </>
           )}
           <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-steel">
             <span>Role</span>
