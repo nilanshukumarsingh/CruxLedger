@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import workspaceRoutes from './routes/workspaceRoutes.js';
 import releaseRoutes from './routes/releaseRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import { AppError } from './utils/errors.js';
 
 export function createApp() {
   const app = express();
@@ -25,13 +26,22 @@ export function createApp() {
     cors({
       origin(origin, callback) {
         if (!origin) return callback(null, true);
-        if (env.clientUrls.includes(origin) || !env.isProd) {
+        if (!env.isProd || env.clientUrls.includes(origin)) {
           return callback(null, true);
         }
-        if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) {
+        const allowedVercelOrigins = [
+          process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
+          process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
+          process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
+        ].filter(Boolean);
+        if (allowedVercelOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error('Not allowed by CORS'));
+        // Allow same-project Vercel domains (*.vercel.app) for preview/production aliases
+        if (/^https:\/\/cruxledger(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)) {
+          return callback(null, true);
+        }
+        return callback(new AppError(403, 'CORS_ORIGIN_DENIED', `Origin ${origin} is not allowed by CORS.`));
       },
       credentials: true,
     })
@@ -49,10 +59,11 @@ export function createApp() {
         dbErrorCode = err?.code || err?.name || 'DB_CONNECT_FAILED';
       }
     }
-    res.json({
-      ok: true,
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(dbConnected ? 200 : 503).json({
+      ok: dbConnected,
       service: 'cruxledger-api',
-      dbConnected: mongoose.connection.readyState === 1,
+      dbConnected,
       dbErrorCode,
       envConfigured: {
         hasMongoUri: Boolean(process.env.MONGODB_URI),
