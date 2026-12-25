@@ -90,8 +90,8 @@ export function ServicesPage() {
     <AppLayout>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="font-mono text-xs uppercase tracking-widest text-lime mb-1">Catalog</div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Services</h1>
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel mb-1">Catalog</div>
+          <h1 className="font-serif text-4xl sm:text-[42px] leading-tight text-bone">Services</h1>
           <p className="text-sm text-steel mt-1">
             Register production services to track releases, versions, and state-transition graphs.
           </p>
@@ -162,7 +162,7 @@ export function ServicesPage() {
             <Link
               key={svc._id}
               to={`/services/${svc._id}`}
-              className="group rounded-xl bg-charcoal border border-border card-bevel p-5 hover:border-lime/40 transition flex flex-col justify-between"
+              className="group bg-charcoal border border-bone/20 card-bevel p-5 hover:border-lime transition flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">

@@ -113,13 +113,13 @@ export function RecoveryPlanPage() {
         <div className="rounded-xl border border-vermilion/40 bg-vermilion/10 p-6 text-sm text-vermilion">{error}</div>
       ) : (
         <div className="space-y-6">
-          <div className="print-card rounded-xl bg-charcoal border border-border p-6">
+          <div className="print-card bg-charcoal border border-bone/20 panel-bevel p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="font-mono text-xs text-lime uppercase tracking-widest mb-1">
+                <div className="font-mono text-[10px] text-steel uppercase tracking-[0.18em] mb-1">
                   Deterministic Recovery Plan · {data.service?.name}
                 </div>
-                <h1 className="text-2xl font-bold text-bone">
+                <h1 className="font-serif text-3xl sm:text-4xl text-bone leading-tight">
                   {plan.releaseKey} — {plan.title}
                 </h1>
                 <div className="text-xs font-mono text-steel mt-2">
@@ -134,7 +134,7 @@ export function RecoveryPlanPage() {
           </div>
 
           {/* BEFORE FRONTIER */}
-          <section className="print-card rounded-xl bg-charcoal border border-lime/35 overflow-hidden">
+          <section className="print-card bg-charcoal border border-lime/40 overflow-hidden">
             <div className="px-6 py-4 bg-lime/10 border-b border-lime/25 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <RotateCcw className="w-5 h-5 text-lime" />
@@ -187,7 +187,7 @@ export function RecoveryPlanPage() {
           </section>
 
           {/* AFTER FRONTIER */}
-          <section className="print-card rounded-xl bg-charcoal border border-vermilion/40 overflow-hidden">
+          <section className="print-card bg-charcoal border border-vermilion/45 overflow-hidden">
             <div className="px-6 py-4 bg-vermilion/10 border-b border-vermilion/30 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <ShieldAlert className="w-5 h-5 text-vermilion" />

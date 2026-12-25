@@ -8,13 +8,13 @@ export function SettingsPage() {
   return (
     <AppLayout>
       <div className="mb-8">
-        <div className="font-mono text-xs uppercase tracking-widest text-lime mb-1">Account</div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Settings</h1>
+        <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel mb-1">Account</div>
+        <h1 className="font-serif text-4xl sm:text-[42px] leading-tight text-bone">Settings</h1>
         <p className="text-sm text-steel mt-1">Workspace metadata, role, and account details.</p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="rounded-xl bg-charcoal border border-border card-bevel p-6 space-y-4">
+        <div className="bg-charcoal border border-bone/20 card-bevel p-6 space-y-4">
           <h2 className="font-semibold text-bone">Profile</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-border">
@@ -32,7 +32,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-charcoal border border-border card-bevel p-6 space-y-4">
+        <div className="bg-charcoal border border-bone/20 card-bevel p-6 space-y-4">
           <h2 className="font-semibold text-bone">Active Workspace</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-border">

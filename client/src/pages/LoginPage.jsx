@@ -48,8 +48,8 @@ export function LoginPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-charcoal border border-border p-7 panel-bevel">
-          <h1 className="text-xl font-semibold text-bone mb-1">Sign in</h1>
+        <div className="bg-charcoal border border-bone/25 p-7 panel-bevel">
+          <h1 className="font-serif text-3xl text-bone mb-1">Sign in</h1>
           <p className="text-xs text-steel mb-6">Access your workspace and release reversibility graphs.</p>
 
           {error && (
@@ -95,7 +95,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-lime px-4 py-2.5 text-sm font-semibold text-graphite hover:bg-lime-dim disabled:opacity-60 transition"
+              className="w-full inline-flex items-center justify-center gap-2 bg-lime px-4 py-2.5 font-mono text-xs uppercase tracking-[0.12em] font-medium text-charcoal hover:bg-lime-dim disabled:opacity-60 transition"
             >
               {submitting ? 'Signing in...' : 'Sign in'}
               {!submitting && <ArrowRight className="w-4 h-4" />}

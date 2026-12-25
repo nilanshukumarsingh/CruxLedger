@@ -227,21 +227,21 @@ export function ReleaseDetailPage() {
       </div>
 
       {/* Release Header */}
-      <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-4 sm:p-5 mb-5">
+      <div className="bg-charcoal border border-bone/20 panel-bevel p-4 sm:p-6 mb-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-surface border border-border text-lime">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 bg-surface border border-border text-lime uppercase tracking-wider">
                 {release.releaseKey}
               </span>
               <span className="font-mono text-xs text-steel">
                 {release.fromVersion} <span className="text-lime">→</span> {release.toVersion}
               </span>
-              <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface border border-border text-steel">
+              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-surface border border-border text-steel">
                 {release.environment}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-bone mt-2">
+            <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-bone mt-2.5">
               {release.title}
             </h1>
             {release.description && (
@@ -412,16 +412,16 @@ export function ReleaseDetailPage() {
 
                         {/* Step Card */}
                         <div
-                          className={`flex-1 min-w-0 mb-3 rounded-xl border p-4 card-bevel transition ${
+                          className={`flex-1 min-w-0 mb-3 border p-4 card-bevel transition ${
                             isCrux
-                              ? 'bg-vermilion/[0.06] border-vermilion/55'
+                              ? 'bg-vermilion/[0.06] border-vermilion/60 border-l-[3px] border-l-vermilion'
                               : missingEv
-                                ? 'bg-charcoal border-dashed border-vermilion/45'
+                                ? 'bg-charcoal border-dashed border-vermilion/55'
                                 : isFrontier
-                                  ? 'bg-charcoal border-lime/45'
+                                  ? 'bg-charcoal border-lime/55 border-l-[3px] border-l-lime'
                                   : isAfter
                                     ? 'bg-charcoal/70 border-border/80'
-                                    : 'bg-charcoal border-border hover:border-border/90'
+                                    : 'bg-charcoal border-border hover:border-bone/30'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">

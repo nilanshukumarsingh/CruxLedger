@@ -62,10 +62,12 @@ export function DashboardPage() {
     <AppLayout>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="font-mono text-xs uppercase tracking-widest text-lime mb-1">
-            {activeWorkspace?.name || 'Workspace'}
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel mb-1">
+            {activeWorkspace?.name || 'Workspace'} · Overview
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Release Safety Overview</h1>
+          <h1 className="font-serif text-4xl sm:text-[42px] leading-tight tracking-[-0.015em] text-bone">
+            Release Safety Overview
+          </h1>
           <p className="text-sm text-steel mt-1">
             Real-time deterministic readiness computed from your release step graphs and evidence.
           </p>
@@ -73,16 +75,16 @@ export function DashboardPage() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={load}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-charcoal text-xs font-mono text-steel hover:text-bone hover:border-lime/40 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-charcoal text-xs font-mono uppercase tracking-wider text-steel hover:text-bone hover:border-bone transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <Link
             to="/services"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite text-sm font-semibold hover:bg-lime-dim transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-lime text-charcoal text-xs font-mono uppercase tracking-wider font-medium hover:bg-lime-dim transition"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             New Release
           </Link>
         </div>
@@ -94,8 +96,8 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {/* Metrics Cards — Crisp architectural KPI strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-bone/20 bg-charcoal divide-y sm:divide-y-0 sm:divide-x divide-border mb-8 panel-bevel">
         {[
           { label: 'Active Releases', value: metrics.activeReleases, icon: Activity, cls: 'text-lime', valCls: 'text-bone' },
           { label: 'Blocked Releases', value: metrics.blockedReleases, icon: ShieldAlert, cls: 'text-vermilion', valCls: metrics.blockedReleases > 0 ? 'text-vermilion' : 'text-bone' },
@@ -108,12 +110,12 @@ export function DashboardPage() {
             valCls: metrics.releasesWithIrreversibleSteps > 0 ? 'text-vermilion' : 'text-bone',
           },
         ].map(({ label, value, icon: Icon, cls, valCls }) => (
-          <div key={label} className="rounded-xl bg-charcoal border border-border card-bevel p-5 hover:border-border/90 transition">
+          <div key={label} className="p-5 hover:bg-surface/40 transition">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-steel">{label}</span>
-              <Icon className={`w-4 h-4 ${cls}`} />
+              <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-steel">{label}</span>
+              <Icon className={`w-3.5 h-3.5 ${cls}`} />
             </div>
-            <div className={`text-3xl font-mono font-bold tabular-nums ${valCls}`}>
+            <div className={`font-serif text-5xl leading-none tabular-nums ${valCls}`}>
               {loading && !data ? '—' : value}
             </div>
           </div>
@@ -121,7 +123,7 @@ export function DashboardPage() {
       </div>
 
       {/* Recent Releases Table */}
-      <div className="rounded-xl bg-charcoal border border-border panel-bevel overflow-hidden">
+      <div className="bg-charcoal border border-bone/20 panel-bevel overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-bone">Recent Releases</h2>

@@ -45,8 +45,8 @@ export function RegisterPage() {
           <p className="text-sm text-steel mt-3">Create a workspace to model your releases.</p>
         </div>
 
-        <div className="rounded-2xl bg-charcoal border border-border p-7 panel-bevel">
-          <h1 className="text-xl font-semibold text-bone mb-1">Create account</h1>
+        <div className="bg-charcoal border border-bone/25 p-7 panel-bevel">
+          <h1 className="font-serif text-3xl text-bone mb-1">Create account</h1>
           <p className="text-xs text-steel mb-6">Your first workspace is created automatically.</p>
 
           {error && (
@@ -122,7 +122,7 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-lime px-4 py-2.5 text-sm font-semibold text-graphite hover:bg-lime-dim disabled:opacity-60 transition"
+              className="w-full inline-flex items-center justify-center gap-2 bg-lime px-4 py-2.5 font-mono text-xs uppercase tracking-[0.12em] font-medium text-charcoal hover:bg-lime-dim disabled:opacity-60 transition"
             >
               {submitting ? 'Creating workspace...' : 'Create workspace'}
               {!submitting && <ArrowRight className="w-4 h-4" />}

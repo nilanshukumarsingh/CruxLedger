@@ -19,11 +19,11 @@ export function VerdictBadge({ verdict, size = 'sm' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border font-mono uppercase ${cls} ${
+      className={`inline-flex items-center gap-1.5 rounded-[2px] border font-mono uppercase ${cls} ${
         isReady
-          ? 'bg-lime/10 text-lime border-lime/30'
+          ? 'bg-lime/10 text-lime border-lime/40'
           : verdict === 'BLOCKED'
-            ? 'bg-vermilion/10 text-vermilion border-vermilion/30'
+            ? 'bg-vermilion/10 text-vermilion border-vermilion/40'
             : 'bg-steel/10 text-steel border-border'
       }`}
     >
@@ -65,7 +65,7 @@ export function ReversibilityBadge({ value }) {
   const cfg = REV_CONFIG[value] || REV_CONFIG.UNKNOWN;
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] font-mono ${cfg.cls}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] border text-[10px] font-mono uppercase tracking-[0.08em] ${cfg.cls}`}>
       <Icon className="w-3 h-3 shrink-0" />
       <span>{cfg.label}</span>
     </span>
@@ -75,10 +75,10 @@ export function ReversibilityBadge({ value }) {
 export function CompatibilityBadge({ compatible }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-mono ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border text-[10px] font-mono uppercase tracking-[0.06em] ${
         compatible
-          ? 'bg-surface text-bone/80 border-border'
-          : 'bg-vermilion/10 text-vermilion border-vermilion/30'
+          ? 'bg-surface text-bone/85 border-border'
+          : 'bg-vermilion/10 text-vermilion border-vermilion/35'
       }`}
     >
       {compatible ? (
@@ -104,7 +104,7 @@ export function CriticalityBadge({ value }) {
     LOW: 'bg-surface text-steel border-border',
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded border text-[10px] font-mono uppercase tracking-wider ${styles[value] || styles.MEDIUM}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] border text-[10px] font-mono uppercase tracking-[0.1em] ${styles[value] || styles.MEDIUM}`}>
       {value}
     </span>
   );
@@ -119,7 +119,7 @@ export function RecoveryModeBadge({ mode }) {
     NONE: 'bg-surface text-steel border-border',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded border text-xs font-mono font-medium ${map[mode] || map.UNKNOWN}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-[2px] border text-[10px] font-mono uppercase tracking-[0.08em] font-semibold ${map[mode] || map.UNKNOWN}`}>
       {(mode || 'UNKNOWN').replace('_', ' ')}
     </span>
   );
