@@ -473,11 +473,11 @@ export function LandingPage() {
           </div>
           <div className="lg:col-span-8 border-t border-bone/20 divide-y divide-border">
             {SPECS.map((s) => (
-              <div key={s.idx} className="py-6 grid sm:grid-cols-[48px_200px_1fr] gap-3 sm:gap-5 items-baseline">
+              <div key={s.idx} className="py-6 grid sm:grid-cols-[40px_285px_1fr] gap-3 sm:gap-5 items-baseline">
                 <span className="font-mono text-xs text-vermilion font-medium">{s.idx}</span>
                 <div>
                   <div className="font-semibold text-bone">{s.name}</div>
-                  <div className="font-mono text-[10px] text-steel mt-0.5 break-words">{s.output}</div>
+                  <div className="font-mono text-[9.5px] text-steel mt-0.5 whitespace-nowrap">{s.output}</div>
                 </div>
                 <p className="text-sm text-steel leading-relaxed">{s.desc}</p>
               </div>
