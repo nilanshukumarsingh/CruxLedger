@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Boxes, Settings, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Boxes, Settings, LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { BrandLogo } from './Logo.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
@@ -23,26 +23,35 @@ export function AppLayout({ children }) {
   return (
     <div className="min-h-screen bg-graphite text-bone flex flex-col md:flex-row">
       {/* Mobile Header */}
-      <header className="no-print md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-charcoal/95 backdrop-blur border-b border-border">
+      <header className="no-print md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-charcoal/90 backdrop-blur-md border-b border-border">
         <Link to="/dashboard">
           <BrandLogo size="sm" />
         </Link>
         <button
           onClick={() => setMobileOpen((v) => !v)}
-          className="p-2 rounded border border-border text-bone hover:bg-surface"
+          className="p-2 rounded-md border border-border bg-surface text-bone hover:border-lime/40 transition"
           aria-label="Toggle navigation"
         >
           {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
       </header>
 
+      {/* Mobile scrim */}
+      {mobileOpen && (
+        <div
+          className="no-print fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
         className={`no-print ${
-          mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden'
-        } md:flex md:sticky md:top-0 md:h-screen w-64 shrink-0 flex-col bg-charcoal border-r border-border`}
+          mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex shadow-2xl' : 'hidden'
+        } md:flex md:sticky md:top-0 md:h-screen w-64 shrink-0 flex-col bg-charcoal/95 border-r border-border`}
       >
-        <div className="px-5 py-5 border-b border-border flex items-center justify-between">
+        <div className="px-5 h-16 border-b border-border flex items-center justify-between">
           <Link to="/" className="hover:opacity-90 transition">
             <BrandLogo />
           </Link>
@@ -57,7 +66,7 @@ export function AppLayout({ children }) {
 
         {/* Workspace Switcher */}
         <div className="px-4 py-4 border-b border-border">
-          <label htmlFor="ws-select" className="block text-[10px] font-mono uppercase tracking-widest text-steel mb-1.5">
+          <label htmlFor="ws-select" className="block text-[10px] font-mono uppercase tracking-[0.18em] text-steel mb-1.5">
             Workspace
           </label>
           {workspaces.length > 1 ? (
@@ -65,7 +74,7 @@ export function AppLayout({ children }) {
               id="ws-select"
               value={activeWorkspace?.id || ''}
               onChange={(e) => selectWorkspace(e.target.value)}
-              className="w-full bg-surface border border-border rounded px-2.5 py-1.5 text-sm text-bone focus:border-lime"
+              className="w-full bg-surface border border-border rounded-md px-2.5 py-2 text-sm text-bone focus:border-lime focus:outline-none"
             >
               {workspaces.map((ws) => (
                 <option key={ws.id} value={ws.id}>
@@ -74,12 +83,16 @@ export function AppLayout({ children }) {
               ))}
             </select>
           ) : (
-            <div className="px-2.5 py-1.5 rounded bg-surface border border-border text-sm text-bone font-medium truncate">
-              {activeWorkspace?.name || 'No Workspace'}
+            <div className="px-2.5 py-2 rounded-md bg-surface border border-border card-bevel flex items-center justify-between gap-2">
+              <span className="text-sm text-bone font-medium truncate">
+                {activeWorkspace?.name || 'No Workspace'}
+              </span>
+              <span className="w-2 h-2 rounded-full bg-lime shrink-0" title="Active workspace" />
             </div>
           )}
-          <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-steel">
-            <span>Role: {activeWorkspace?.role || '—'}</span>
+          <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-steel">
+            <span>Role</span>
+            <span className="text-lime/90">{activeWorkspace?.role || '—'}</span>
           </div>
         </div>
 
@@ -90,28 +103,52 @@ export function AppLayout({ children }) {
               to={to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition ${
+                `relative flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition ${
                   isActive
-                    ? 'bg-lime/10 text-lime border border-lime/25'
-                    : 'text-steel hover:text-bone hover:bg-surface border border-transparent'
+                    ? 'bg-lime/10 text-lime border border-lime/20'
+                    : 'text-steel hover:text-bone hover:bg-surface/80 border border-transparent'
                 }`
               }
             >
-              <Icon className="w-4 h-4" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-lime" aria-hidden="true" />
+                  )}
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
+
+          <div className="pt-4 mt-4 border-t border-border/70">
+            <a
+              href="https://github.com/nilanshukumarsingh/CruxLedger"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-mono text-steel hover:text-bone hover:bg-surface/60 transition"
+            >
+              <span>GitHub Repository</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+            </a>
+          </div>
         </nav>
 
-        <div className="p-4 border-t border-border">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-sm font-medium text-bone truncate">{user?.name}</div>
-              <div className="text-xs text-steel font-mono truncate">{user?.email}</div>
+        <div className="p-4 border-t border-border bg-graphite/40">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-md bg-lime/10 border border-lime/30 flex items-center justify-center font-mono text-xs font-bold text-lime shrink-0">
+                {(user?.name || 'U').slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-bone truncate">{user?.name}</div>
+                <div className="text-[11px] text-steel font-mono truncate">{user?.email}</div>
+              </div>
             </div>
             <button
               onClick={handleLogout}
-              className="p-2 rounded border border-border text-steel hover:text-vermilion hover:border-vermilion/40 transition"
+              className="p-2 rounded-md border border-border text-steel hover:text-vermilion hover:border-vermilion/40 hover:bg-vermilion/5 transition shrink-0"
               title="Sign out"
               aria-label="Sign out"
             >

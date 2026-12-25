@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Plus,
   RefreshCw,
+  Search,
 } from 'lucide-react';
 import { AppLayout } from '../components/AppLayout.jsx';
 import { VerdictBadge, RecoveryModeBadge, CriticalityBadge } from '../components/Badges.jsx';
@@ -20,6 +21,7 @@ export function DashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
 
   const load = useCallback(async () => {
     if (!activeWorkspaceId) return;
@@ -95,12 +97,12 @@ export function DashboardPage() {
             cls: 'text-vermilion',
           },
         ].map(({ label, value, icon: Icon, cls }) => (
-          <div key={label} className="rounded-xl bg-charcoal border border-border p-5">
+          <div key={label} className="rounded-xl bg-charcoal border border-border card-bevel p-5 hover:border-border/90 transition">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-mono uppercase tracking-wider text-steel">{label}</span>
+              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-steel">{label}</span>
               <Icon className={`w-4 h-4 ${cls}`} />
             </div>
-            <div className="text-3xl font-mono font-bold text-bone">
+            <div className="text-3xl font-mono font-bold text-bone tabular-nums">
               {loading && !data ? '—' : value}
             </div>
           </div>
@@ -108,15 +110,27 @@ export function DashboardPage() {
       </div>
 
       {/* Recent Releases Table */}
-      <div className="rounded-xl bg-charcoal border border-border overflow-hidden">
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+      <div className="rounded-xl bg-charcoal border border-border panel-bevel overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-bone">Recent Releases</h2>
             <p className="text-xs text-steel mt-0.5">Select a release to inspect its rollback frontier and recovery plan.</p>
           </div>
-          <Link to="/services" className="text-xs font-mono text-lime hover:underline">
-            View services →
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-steel absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter key, service..."
+                className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-md bg-surface border border-border text-xs font-mono text-bone placeholder:text-steel/60 focus:border-lime focus:outline-none"
+              />
+            </div>
+            <Link to="/services" className="text-xs font-mono text-lime hover:underline whitespace-nowrap">
+              Services →
+            </Link>
+          </div>
         </div>
 
         {loading && !data ? (
@@ -136,7 +150,17 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {data.recentReleases.map((rel) => (
+                {data.recentReleases
+                  .filter((rel) => {
+                    if (!query.trim()) return true;
+                    const q = query.trim().toLowerCase();
+                    return (
+                      rel.releaseKey.toLowerCase().includes(q) ||
+                      rel.title.toLowerCase().includes(q) ||
+                      rel.serviceName.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((rel) => (
                   <tr key={rel._id} className="hover:bg-surface/40 transition group">
                     <td className="py-3.5 px-5">
                       <Link to={`/releases/${rel._id}`} className="block">

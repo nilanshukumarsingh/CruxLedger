@@ -15,6 +15,9 @@ import {
   Lock,
   Layers,
   ChevronRight,
+  Activity,
+  Database,
+  Sparkles,
 } from 'lucide-react';
 import { BrandLogo, LogoMark } from '../components/Logo.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -130,6 +133,15 @@ function InteractiveFrontierPreview() {
   const [step7Evidence, setStep7Evidence] = useState(false);
   const [step4Unknown, setStep4Unknown] = useState(false);
 
+  const isModified = step6Compatible || step6Evidence || step7Evidence || step4Unknown;
+
+  const reset = () => {
+    setStep6Compatible(false);
+    setStep6Evidence(false);
+    setStep7Evidence(false);
+    setStep4Unknown(false);
+  };
+
   const steps = useMemo(
     () =>
       INITIAL_DEMO_STEPS.map((s) => {
@@ -159,22 +171,25 @@ function InteractiveFrontierPreview() {
   };
 
   return (
-    <div className="rounded-xl bg-charcoal border border-border shadow-panel overflow-hidden">
+    <div className="rounded-2xl bg-charcoal border border-border/90 panel-bevel overflow-hidden animate-panel-in">
       {/* Window header */}
-      <div className="px-4 py-3 border-b border-border bg-surface/60 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-vermilion/70" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber/70" />
-            <span className="w-2.5 h-2.5 rounded-full bg-lime/70" />
+      <div className="px-4 py-3 border-b border-border bg-surface/70 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex gap-1.5 shrink-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-vermilion/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-lime/80" />
           </div>
-          <span className="font-mono text-xs text-bone/90 truncate">REL-1042 · checkout-api (v2.7.4 → v2.8.0)</span>
+          <span className="font-mono text-xs text-bone/90 truncate">
+            REL-1042 <span className="text-steel">· checkout-api</span>{' '}
+            <span className="hidden sm:inline text-steel">(v2.7.4 → v2.8.0)</span>
+          </span>
         </div>
         <span
-          className={`shrink-0 font-mono text-[11px] font-semibold px-2 py-0.5 rounded border ${
+          className={`shrink-0 font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded border transition-colors ${
             result.verdict === 'READY'
-              ? 'bg-lime/10 text-lime border-lime/30'
-              : 'bg-vermilion/10 text-vermilion border-vermilion/30'
+              ? 'bg-lime/10 text-lime border-lime/35'
+              : 'bg-vermilion/10 text-vermilion border-vermilion/35'
           }`}
         >
           {result.verdict}
@@ -182,15 +197,15 @@ function InteractiveFrontierPreview() {
       </div>
 
       {/* Live metrics strip */}
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-graphite/60">
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-steel">Frontier</div>
-          <div className="font-mono text-sm font-semibold text-lime mt-0.5">
+      <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-graphite/70">
+        <div className="px-4 py-3">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Frontier</div>
+          <div className="font-mono text-sm font-semibold text-lime mt-0.5 tabular-nums">
             {result.frontier ? `Step ${result.frontier.pos}` : 'None'}
           </div>
         </div>
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-steel">Recovery Mode</div>
+        <div className="px-4 py-3">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Recovery Mode</div>
           <div
             className={`font-mono text-sm font-semibold mt-0.5 ${
               result.mode === 'ROLLBACK'
@@ -203,66 +218,99 @@ function InteractiveFrontierPreview() {
             {result.mode.replace('_', ' ')}
           </div>
         </div>
-        <div className="px-3.5 py-2.5">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-steel">Evidence</div>
-          <div className={`font-mono text-sm font-semibold mt-0.5 ${result.coverage === 100 ? 'text-lime' : 'text-amber'}`}>
-            {result.coverage}%
+        <div className="px-4 py-3">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Evidence</div>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className={`font-mono text-sm font-semibold tabular-nums ${result.coverage === 100 ? 'text-lime' : 'text-amber'}`}>
+              {result.coverage}%
+            </span>
+            <div className="hidden sm:block flex-1 h-1.5 rounded-full bg-surface overflow-hidden">
+              <div
+                className={`h-full transition-all duration-300 ${result.coverage === 100 ? 'bg-lime' : 'bg-amber'}`}
+                style={{ width: `${result.coverage}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Interactive Timeline */}
-      <div className="p-4 space-y-1.5">
-        {steps.map((step) => {
+      {/* Interactive Timeline with continuous vertical rail */}
+      <div className="relative p-4 space-y-1.5">
+        {steps.map((step, idx) => {
           const isCrux = result.crux?.pos === step.pos;
           const isAfter = result.crux ? step.pos >= result.crux.pos : false;
+          const isLast = idx === steps.length - 1;
           return (
             <React.Fragment key={step.pos}>
               {isCrux && (
-                <div className="py-2 flex items-center gap-2.5" aria-label="Rollback frontier line">
-                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/20 via-lime to-lime/20" />
-                  <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-lime px-2 py-0.5 rounded border border-lime/40 bg-lime/10 frontier-glow">
+                <div className="py-2 flex items-center gap-2.5 relative z-10" aria-label="Rollback frontier line">
+                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/15 via-lime to-lime/40" />
+                  <span className="font-mono text-[10px] font-bold tracking-[0.22em] text-lime px-2.5 py-0.5 rounded border border-lime/50 bg-graphite frontier-glow">
                     ROLLBACK FRONTIER
                   </span>
-                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/20 via-lime to-lime/20" />
+                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/40 via-lime to-lime/15" />
                 </div>
               )}
-              <div
-                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-md border text-xs transition-all ${
-                  isCrux
-                    ? 'bg-vermilion/10 border-vermilion/45 text-bone'
-                    : isAfter
-                      ? 'bg-surface/40 border-border/70 text-bone/75'
-                      : 'bg-surface border-border text-bone'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative flex items-center gap-2.5">
+                {/* Rail column */}
+                <div className="relative flex flex-col items-center justify-center w-6 self-stretch shrink-0">
+                  {idx > 0 && (
+                    <span
+                      className={`w-[2px] flex-1 ${isAfter ? 'bg-border' : 'bg-lime/40'}`}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] shrink-0 border ${
+                    className={`relative z-10 w-5 h-5 flex items-center justify-center font-mono text-[10px] font-semibold shrink-0 border transition-colors ${
                       isCrux
-                        ? 'rotate-45 rounded-[2px] border-vermilion bg-vermilion/20 text-vermilion'
+                        ? 'rotate-45 rounded-[3px] border-vermilion bg-vermilion/20 text-vermilion'
                         : isAfter
-                          ? 'border-border text-steel'
-                          : 'border-lime/40 bg-lime/10 text-lime'
+                          ? 'rounded-full border-border bg-surface text-steel'
+                          : 'rounded-full border-lime/60 bg-lime/10 text-lime'
                     }`}
                   >
                     <span className={isCrux ? '-rotate-45' : ''}>{step.pos}</span>
                   </span>
+                  {!isLast && (
+                    <span
+                      className={`w-[2px] flex-1 ${isAfter || isCrux ? 'bg-border' : 'bg-lime/40'}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+
+                {/* Step pill card */}
+                <div
+                  className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs transition-all ${
+                    isCrux
+                      ? 'bg-vermilion/[0.09] border-vermilion/50 text-bone'
+                      : isAfter
+                        ? 'bg-surface/40 border-border/70 text-bone/75'
+                        : 'bg-surface border-border text-bone hover:border-lime/25'
+                  }`}
+                >
                   <div className="min-w-0">
-                    <div className="font-medium truncate">{step.title}</div>
+                    <div className="font-medium truncate flex items-center gap-2">
+                      <span>{step.title}</span>
+                      {isCrux && (
+                        <span className="hidden sm:inline font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-vermilion/20 text-vermilion border border-vermilion/30">
+                          Crux
+                        </span>
+                      )}
+                    </div>
                     <div className="font-mono text-[10px] text-steel">{step.domain}</div>
                   </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {step.evidenceRequired && !step.hasEvidence && (
-                    <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-vermilion/10 text-vermilion border border-vermilion/25">
-                      No evidence
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {step.evidenceRequired && !step.hasEvidence && (
+                      <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-vermilion/10 text-vermilion border border-vermilion/25">
+                        Missing proof
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-graphite border border-border">
+                      {iconFor(step.reversibility)}
+                      <span className="hidden sm:inline">{step.reversibility.replace('_', ' ')}</span>
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-graphite border border-border">
-                    {iconFor(step.reversibility)}
-                    <span className="hidden sm:inline">{step.reversibility.replace('_', ' ')}</span>
-                  </span>
+                  </div>
                 </div>
               </div>
             </React.Fragment>
@@ -271,18 +319,29 @@ function InteractiveFrontierPreview() {
       </div>
 
       {/* Interactive Controls */}
-      <div className="px-4 py-3 border-t border-border bg-graphite/80">
-        <div className="text-[10px] font-mono uppercase tracking-wider text-steel mb-2">
-          Toggle release facts — watch the frontier recompute deterministically
+      <div className="px-4 py-3.5 border-t border-border bg-graphite/90">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">
+            Simulate release changes live
+          </div>
+          {isModified && (
+            <button
+              type="button"
+              onClick={reset}
+              className="text-[10px] font-mono text-steel hover:text-lime transition"
+            >
+              Reset demo
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setStep4Unknown((v) => !v)}
-            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
               step4Unknown
                 ? 'bg-vermilion/15 border-vermilion/50 text-vermilion'
-                : 'bg-surface border-border text-steel hover:text-bone'
+                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
             {step4Unknown ? '✓ Step 4 UNKNOWN' : 'Mark Step 4 UNKNOWN'}
@@ -290,10 +349,10 @@ function InteractiveFrontierPreview() {
           <button
             type="button"
             onClick={() => setStep6Compatible((v) => !v)}
-            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
               step6Compatible
                 ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone'
+                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
             {step6Compatible ? '✓ Step 6 Old-ver OK' : 'Make Step 6 Compatible'}
@@ -301,26 +360,35 @@ function InteractiveFrontierPreview() {
           <button
             type="button"
             onClick={() => setStep6Evidence((v) => !v)}
-            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
               step6Evidence
                 ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone'
+                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step6Evidence ? '✓ Step 6 Evidence' : '+ Step 6 Evidence'}
+            {step6Evidence ? '✓ Step 6 Proof' : '+ Step 6 Evidence'}
           </button>
           <button
             type="button"
             onClick={() => setStep7Evidence((v) => !v)}
-            className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border transition ${
               step7Evidence
                 ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone'
+                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
             }`}
           >
-            {step7Evidence ? '✓ Step 7 Evidence' : '+ Step 7 Evidence'}
+            {step7Evidence ? '✓ Step 7 Proof' : '+ Step 7 Evidence'}
           </button>
         </div>
+
+        {result.verdict === 'READY' && (
+          <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-md bg-lime/10 border border-lime/30 text-xs font-mono text-lime">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Verdict flipped to READY — Rollback safe through Step {result.frontier?.pos || 0}.
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -346,12 +414,13 @@ export function LandingPage() {
             <BrandLogo />
           </Link>
           <nav className="hidden md:flex items-center gap-7 text-sm text-steel">
+            <a href="#problem" className="hover:text-bone transition">Why</a>
             <a href="#how-it-works" className="hover:text-bone transition">Engine</a>
-            <a href="#compare" className="hover:text-bone transition">Differentiation</a>
             <a href="#architecture" className="hover:text-bone transition">Architecture</a>
+            <a href="#compare" className="hover:text-bone transition">Compare</a>
             <a href="#security" className="hover:text-bone transition">Security</a>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {user ? (
               <Link
                 to="/dashboard"
@@ -379,63 +448,104 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-28">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal border border-border text-xs font-mono text-lime">
-              <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse" />
-              Deterministic Reversibility Graph
+      {/* Hero Section with Atmospheric Glow */}
+      <div className="bg-hero-glow border-b border-border/70">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal/90 border border-border card-bevel text-xs font-mono text-lime">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse" />
+                Deterministic Reversibility Graph
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.03em] leading-[1.05] text-bone">
+                Know exactly when a release stops being{' '}
+                <span className="text-lime">reversible.</span>
+              </h1>
+
+              <p className="text-base sm:text-[17px] text-steel leading-relaxed max-w-xl">
+                CI tells you if tests passed. Telemetry tells you if latency spiked.{' '}
+                <span className="text-bone font-medium">CruxLedger</span> models every state-changing step as a
+                dependency DAG and computes your exact{' '}
+                <span className="font-mono text-lime text-[15px]">ROLLBACK FRONTIER</span>, critical crux, recovery
+                mode, and missing proof — before you deploy.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to={user ? '/dashboard' : '/register'}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition shadow-[0_0_24px_rgba(198,241,53,0.2)]"
+                >
+                  {user ? 'Go to Workspace' : 'Model your first release'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-charcoal border border-border card-bevel text-bone font-medium text-sm hover:border-lime/50 transition"
+                >
+                  <Terminal className="w-4 h-4 text-lime" />
+                  Explore REL-1042 Demo
+                </Link>
+              </div>
+
+              <div className="pt-5 grid grid-cols-3 gap-6 max-w-md border-t border-border/80">
+                <div>
+                  <div className="font-mono text-sm font-semibold text-bone">0 LLMs</div>
+                  <div className="text-xs text-steel mt-0.5">Deterministic core</div>
+                </div>
+                <div>
+                  <div className="font-mono text-sm font-semibold text-bone">DAG</div>
+                  <div className="text-xs text-steel mt-0.5">Cycle-checked graph</div>
+                </div>
+                <div>
+                  <div className="font-mono text-sm font-semibold text-bone">100%</div>
+                  <div className="text-xs text-steel mt-0.5">Explainable verdict</div>
+                </div>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.08] text-bone">
-              Know exactly when a release stops being{' '}
-              <span className="text-lime">reversible.</span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-steel leading-relaxed max-w-xl">
-              CI tells you if tests passed. Telemetry tells you if latency spiked.{' '}
-              <span className="text-bone font-medium">CruxLedger</span> models every state-changing step as a
-              dependency graph and computes your exact <span className="font-mono text-lime">ROLLBACK FRONTIER</span>,
-              critical crux, recovery mode, and missing safety evidence — before you deploy.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to={user ? '/dashboard' : '/register'}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition"
-              >
-                {user ? 'Go to Workspace' : 'Model your first release'}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-charcoal border border-border text-bone font-medium text-sm hover:border-lime/50 transition"
-              >
-                <Terminal className="w-4 h-4 text-lime" />
-                Explore REL-1042 Demo
-              </Link>
-            </div>
-
-            <div className="pt-4 grid grid-cols-3 gap-4 max-w-md border-t border-border/80">
-              <div>
-                <div className="font-mono text-sm font-semibold text-bone">0 LLMs</div>
-                <div className="text-xs text-steel">Deterministic core</div>
-              </div>
-              <div>
-                <div className="font-mono text-sm font-semibold text-bone">DAG</div>
-                <div className="text-xs text-steel">Cycle-checked graph</div>
-              </div>
-              <div>
-                <div className="font-mono text-sm font-semibold text-bone">100%</div>
-                <div className="text-xs text-steel">Explainable output</div>
-              </div>
+            <div className="lg:col-span-6">
+              <InteractiveFrontierPreview />
             </div>
           </div>
+        </section>
+      </div>
 
-          <div className="lg:col-span-6">
-            <InteractiveFrontierPreview />
-          </div>
+      {/* The Blind Spot */}
+      <section id="problem" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid md:grid-cols-3 gap-4">
+          {[
+            {
+              icon: CheckCircle2,
+              label: 'CI Pipeline',
+              answer: '“All unit and integration tests passed.”',
+              gap: 'Cannot tell you whether Step 6 breaks v2.7.4 compatibility.',
+            },
+            {
+              icon: Database,
+              label: 'Migration Linter',
+              answer: '“This SQL script contains a DROP COLUMN.”',
+              gap: 'Doesn’t model backfills, dual writes, or external webhooks.',
+            },
+            {
+              icon: Activity,
+              label: 'Observability',
+              answer: '“Checkout p99 latency increased by 4×.”',
+              gap: 'Tells you something broke — not whether rollback is still safe.',
+            },
+          ].map(({ icon: Icon, label, answer, gap }) => (
+            <div key={label} className="rounded-xl bg-charcoal border border-border card-bevel p-5">
+              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-steel mb-2">
+                <Icon className="w-3.5 h-3.5 text-steel" />
+                <span>{label}</span>
+              </div>
+              <div className="text-sm font-medium text-bone">{answer}</div>
+              <p className="text-xs text-steel mt-2 leading-relaxed border-t border-border/70 pt-2.5">
+                <span className="text-vermilion font-mono mr-1">×</span>
+                {gap}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -443,7 +553,7 @@ export function LandingPage() {
       <section id="how-it-works" className="border-t border-border bg-charcoal/40 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <div className="font-mono text-xs uppercase tracking-widest text-lime mb-2">
+            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">
               Not a checklist. An executable model.
             </div>
             <h2 className="text-3xl font-bold tracking-tight">Four deterministic outputs for every release.</h2>
@@ -480,7 +590,10 @@ export function LandingPage() {
                 accent: 'text-lime',
               },
             ].map(({ icon: Icon, title, body, accent }) => (
-              <div key={title} className="rounded-xl bg-charcoal border border-border p-6 hover:border-lime/30 transition">
+              <div
+                key={title}
+                className="rounded-xl bg-charcoal border border-border card-bevel p-6 hover:border-lime/35 transition"
+              >
                 <div className={`w-10 h-10 rounded-lg bg-surface border border-border flex items-center justify-center mb-4 ${accent}`}>
                   <Icon className="w-5 h-5" />
                 </div>
@@ -496,30 +609,31 @@ export function LandingPage() {
       <section id="architecture" className="border-t border-border py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <div className="font-mono text-xs uppercase tracking-widest text-lime mb-2">Where CruxLedger sits</div>
+            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">Where CruxLedger sits</div>
             <h2 className="text-3xl font-bold tracking-tight">Between understanding change and executing it.</h2>
           </div>
 
-          <div className="grid md:grid-cols-4 gap-4 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-4 items-stretch">
             {[
               { step: '01', name: 'Code Intelligence', tool: 'CodeZero / PR Review', desc: 'Understand what code and schema will change.', active: false },
               { step: '02', name: 'Reversibility Model', tool: 'CruxLedger', desc: 'Compute whether you can safely undo it.', active: true },
               { step: '03', name: 'Deployment Engine', tool: 'CI/CD · Argo · K8s', desc: 'Execute the release pipeline safely.', active: false },
               { step: '04', name: 'Observability', tool: 'Drasil · Shankh · Alerts', desc: 'Monitor production and trigger recovery.', active: false },
             ].map((node, idx) => (
-              <div key={node.name} className="relative flex items-stretch">
+              <React.Fragment key={node.name}>
                 <div
-                  className={`flex-1 rounded-xl p-5 border ${
+                  className={`rounded-xl p-5 border card-bevel ${
                     node.active
-                      ? 'bg-lime/5 border-lime/50 frontier-glow'
+                      ? 'bg-lime/[0.06] border-lime/50 frontier-glow'
                       : 'bg-charcoal border-border'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <span className="font-mono text-xs text-steel">{node.step}</span>
                     {node.active && (
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-lime text-graphite font-semibold">
-                        YOU ARE HERE
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-lime text-graphite font-semibold inline-flex items-center gap-1">
+                        <Sparkles className="w-2.5 h-2.5" />
+                        CORE
                       </span>
                     )}
                   </div>
@@ -527,12 +641,14 @@ export function LandingPage() {
                   <div className={`font-mono text-xs mt-0.5 ${node.active ? 'text-lime' : 'text-steel'}`}>
                     {node.tool}
                   </div>
-                  <p className="text-sm text-steel mt-2">{node.desc}</p>
+                  <p className="text-sm text-steel mt-2 leading-relaxed">{node.desc}</p>
                 </div>
                 {idx < 3 && (
-                  <ChevronRight className="hidden md:block w-5 h-5 text-steel/60 self-center -mx-2 z-10 shrink-0" />
+                  <div className="hidden lg:flex items-center justify-center text-steel/60">
+                    <ChevronRight className="w-5 h-5" />
+                  </div>
                 )}
-              </div>
+              </React.Fragment>
             ))}
           </div>
         </div>
@@ -542,11 +658,11 @@ export function LandingPage() {
       <section id="compare" className="border-t border-border bg-charcoal/40 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <div className="font-mono text-xs uppercase tracking-widest text-lime mb-2">Differentiation</div>
+            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">Differentiation</div>
             <h2 className="text-3xl font-bold tracking-tight">Built for a gap adjacent tools leave open.</h2>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-border bg-charcoal">
+          <div className="overflow-x-auto rounded-xl border border-border bg-charcoal card-bevel">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-border bg-surface/60 text-[11px] font-mono uppercase tracking-wider text-steel">
@@ -572,9 +688,9 @@ export function LandingPage() {
       {/* Security & Engineering */}
       <section id="security" className="border-t border-border py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-charcoal border border-border p-8 sm:p-10 grid md:grid-cols-2 gap-8 items-center">
+          <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-8 sm:p-10 grid md:grid-cols-2 gap-8 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-lime mb-3">
+              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-lime mb-3">
                 <Lock className="w-3.5 h-3.5" />
                 Engineered for real teams
               </div>
@@ -595,9 +711,9 @@ export function LandingPage() {
                 'Kahn topological DAG sort',
                 'Deterministic recovery plan',
                 'Append-only audit events',
-                'Vitest + Supertest suite',
+                '19 Vitest + Supertest specs',
               ].map((item) => (
-                <div key={item} className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-surface border border-border text-bone/90">
+                <div key={item} className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-surface border border-border card-bevel text-bone/90">
                   <CheckCircle2 className="w-3.5 h-3.5 text-lime shrink-0" />
                   <span>{item}</span>
                 </div>
@@ -617,18 +733,20 @@ export function LandingPage() {
             Stop guessing where rollback ends.
           </h2>
           <p className="text-steel mt-3 max-w-xl mx-auto">
-            Sign in with the seeded Northstar Commerce demo workspace to inspect <span className="font-mono text-bone">REL-1042</span>, delete evidence, reorder steps, and watch the frontier recalculate live.
+            Sign in with the seeded Northstar Commerce demo workspace to inspect{' '}
+            <span className="font-mono text-bone">REL-1042</span>, delete evidence, reorder steps, and watch the
+            frontier recalculate live.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               to={user ? '/dashboard' : '/register'}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition shadow-[0_0_24px_rgba(198,241,53,0.18)]"
             >
               Start modeling releases <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-surface border border-border text-bone font-medium text-sm hover:border-lime/40 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface border border-border card-bevel text-bone font-medium text-sm hover:border-lime/40 transition"
             >
               <ShieldCheck className="w-4 h-4 text-lime" />
               Sign in to demo

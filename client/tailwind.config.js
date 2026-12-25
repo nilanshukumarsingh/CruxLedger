@@ -4,15 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        graphite: '#0B0D0F',
-        charcoal: '#13161B',
-        surface: '#181C22',
-        border: '#252A32',
+        graphite: '#090B0E',
+        charcoal: '#111419',
+        surface: '#171B22',
+        border: '#232831',
         bone: '#F2F1EC',
-        steel: '#8E97A4',
+        steel: '#8D96A5',
         lime: {
           DEFAULT: '#C6F135',
-          dim: '#9FC426',
+          dim: '#A8CE28',
         },
         amber: {
           DEFAULT: '#F59E0B',
@@ -26,7 +26,7 @@ export default {
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        panel: '0 0 0 1px rgba(255,255,255,0.04), 0 16px 40px -20px rgba(0,0,0,0.8)',
+        panel: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 18px 48px -22px rgba(0,0,0,0.85)',
       },
     },
   },

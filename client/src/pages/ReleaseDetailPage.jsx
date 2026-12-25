@@ -37,6 +37,7 @@ export function ReleaseDetailPage() {
   const [role, setRole] = useState('VIEWER');
   const [auditEvents, setAuditEvents] = useState([]);
   const [tab, setTab] = useState('path');
+  const [stepFilter, setStepFilter] = useState('ALL');
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -169,6 +170,20 @@ export function ReleaseDetailPage() {
   const frontierStep = steps.find((s) => String(s._id) === frontierId) || null;
   const cruxStep = steps.find((s) => String(s._id) === cruxId) || null;
 
+  const beforeCount = steps.filter((s) => (s.state?.zone || 'BEFORE_FRONTIER') === 'BEFORE_FRONTIER').length;
+  const afterCount = steps.length - beforeCount;
+  const preFrontierMinutes = steps
+    .filter((s) => (s.state?.zone || 'BEFORE_FRONTIER') === 'BEFORE_FRONTIER')
+    .reduce((acc, s) => acc + (Number(s.estimatedRecoveryMinutes) || 0), 0);
+
+  const visibleSteps = steps.filter((s) => {
+    const zone = s.state?.zone || 'BEFORE_FRONTIER';
+    if (stepFilter === 'BEFORE') return zone === 'BEFORE_FRONTIER';
+    if (stepFilter === 'AFTER') return zone !== 'BEFORE_FRONTIER';
+    if (stepFilter === 'MISSING_EVIDENCE') return s.evidenceRequired && (!s.evidence || s.evidence.length === 0);
+    return true;
+  });
+
   return (
     <AppLayout>
       {/* Top breadcrumb & actions */}
@@ -212,7 +227,7 @@ export function ReleaseDetailPage() {
       </div>
 
       {/* Release Header */}
-      <div className="rounded-xl bg-charcoal border border-border p-5 sm:p-6 mb-6">
+      <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-5 sm:p-6 mb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
@@ -230,10 +245,34 @@ export function ReleaseDetailPage() {
               {release.title}
             </h1>
             {release.description && (
-              <p className="text-sm text-steel mt-1.5 max-w-3xl">{release.description}</p>
+              <p className="text-sm text-steel mt-1.5 max-w-3xl leading-relaxed">{release.description}</p>
             )}
           </div>
           <VerdictBadge verdict={analysis.verdict || release.status} size="lg" />
+        </div>
+
+        {/* Summary KPI Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-border/80">
+          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Total Steps</div>
+            <div className="font-mono text-lg font-bold text-bone tabular-nums mt-0.5">{steps.length}</div>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Rollback Safe</div>
+            <div className="font-mono text-lg font-bold text-lime tabular-nums mt-0.5">{beforeCount}</div>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">After Frontier</div>
+            <div className={`font-mono text-lg font-bold tabular-nums mt-0.5 ${afterCount > 0 ? 'text-vermilion' : 'text-steel'}`}>
+              {afterCount}
+            </div>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-lg bg-surface/70 border border-border">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Pre-Frontier Undo</div>
+            <div className="font-mono text-lg font-bold text-bone tabular-nums mt-0.5">
+              {formatMinutes(preFrontierMinutes)}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -247,30 +286,55 @@ export function ReleaseDetailPage() {
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* LEFT 8 cols (~65%) */}
         <div className="lg:col-span-8">
-          {/* Tabs */}
-          <div className="flex items-center gap-1 border-b border-border mb-5">
-            <button
-              onClick={() => setTab('path')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-                tab === 'path'
-                  ? 'border-lime text-lime'
-                  : 'border-transparent text-steel hover:text-bone'
-              }`}
-            >
-              <GitBranch className="w-4 h-4" />
-              Release Path ({steps.length})
-            </button>
-            <button
-              onClick={() => setTab('audit')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-                tab === 'audit'
-                  ? 'border-lime text-lime'
-                  : 'border-transparent text-steel hover:text-bone'
-              }`}
-            >
-              <History className="w-4 h-4" />
-              Audit Timeline ({auditEvents.length})
-            </button>
+          {/* Tabs & Filter Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border mb-5">
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setTab('path')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition ${
+                  tab === 'path'
+                    ? 'border-lime text-lime'
+                    : 'border-transparent text-steel hover:text-bone'
+                }`}
+              >
+                <GitBranch className="w-4 h-4" />
+                Release Path ({steps.length})
+              </button>
+              <button
+                onClick={() => setTab('audit')}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition ${
+                  tab === 'audit'
+                    ? 'border-lime text-lime'
+                    : 'border-transparent text-steel hover:text-bone'
+                }`}
+              >
+                <History className="w-4 h-4" />
+                Audit Timeline ({auditEvents.length})
+              </button>
+            </div>
+
+            {tab === 'path' && steps.length > 0 && (
+              <div className="flex items-center gap-1 pb-2 sm:pb-0 flex-wrap">
+                {[
+                  { key: 'ALL', label: 'All' },
+                  { key: 'BEFORE', label: 'Safe' },
+                  { key: 'AFTER', label: 'Post-Frontier' },
+                  { key: 'MISSING_EVIDENCE', label: 'Missing Proof' },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    onClick={() => setStepFilter(f.key)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-mono border transition ${
+                      stepFilter === f.key
+                        ? 'bg-lime/15 border-lime/40 text-lime'
+                        : 'bg-surface border-border text-steel hover:text-bone'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {tab === 'path' ? (
@@ -293,7 +357,16 @@ export function ReleaseDetailPage() {
               </div>
             ) : (
               <div className="space-y-0">
-                {steps.map((step, index) => {
+                {visibleSteps.length === 0 ? (
+                  <div className="rounded-xl bg-charcoal border border-border p-8 text-center text-sm text-steel">
+                    No steps match the current filter.{' '}
+                    <button onClick={() => setStepFilter('ALL')} className="text-lime font-mono hover:underline ml-1">
+                      Show all steps
+                    </button>
+                  </div>
+                ) : (
+                  visibleSteps.map((step, visibleIdx) => {
+                  const index = steps.findIndex((s) => String(s._id) === String(step._id));
                   const sid = String(step._id);
                   const isCrux = cruxId === sid;
                   const isFrontier = frontierId === sid;
@@ -307,14 +380,14 @@ export function ReleaseDetailPage() {
                       {isCrux && (
                         <div className="py-4 flex items-center gap-3" role="separator" aria-label="Rollback frontier">
                           <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/10 via-lime to-lime/30" />
-                          <div className="px-3.5 py-1 rounded border border-lime/60 bg-lime/10 text-lime font-mono text-[11px] font-bold tracking-[0.22em] frontier-glow">
+                          <div className="px-3.5 py-1 rounded border border-lime/60 bg-graphite text-lime font-mono text-[11px] font-bold tracking-[0.22em] frontier-glow">
                             ROLLBACK FRONTIER
                           </div>
                           <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/30 via-lime to-lime/10" />
                         </div>
                       )}
 
-                      <div className="flex gap-3 sm:gap-4">
+                      <div className="flex gap-3 sm:gap-4" id={`step-${step.position}`}>
                         {/* Vertical connector column */}
                         <div className="flex flex-col items-center w-8 shrink-0">
                           <div
@@ -329,10 +402,10 @@ export function ReleaseDetailPage() {
                           >
                             <span className={isCrux ? '-rotate-45' : ''}>{step.position}</span>
                           </div>
-                          {index < steps.length - 1 && (
+                          {visibleIdx < visibleSteps.length - 1 && (
                             <div
                               className={`w-[2px] flex-1 my-1 ${
-                                isFrontier ? 'bg-lime/50' : isAfter ? 'bg-border' : 'bg-lime/30'
+                                isFrontier ? 'bg-lime/55' : isAfter ? 'bg-border' : 'bg-lime/35'
                               }`}
                             />
                           )}
@@ -340,14 +413,16 @@ export function ReleaseDetailPage() {
 
                         {/* Step Card */}
                         <div
-                          className={`flex-1 min-w-0 mb-3 rounded-xl border p-4 transition ${
+                          className={`flex-1 min-w-0 mb-3 rounded-xl border p-4 card-bevel transition ${
                             isCrux
-                              ? 'bg-vermilion/[0.06] border-vermilion/50'
-                              : isFrontier
-                                ? 'bg-charcoal border-lime/40'
-                                : isAfter
-                                  ? 'bg-charcoal/70 border-border/80'
-                                  : 'bg-charcoal border-border hover:border-border/90'
+                              ? 'bg-vermilion/[0.06] border-vermilion/55'
+                              : missingEv
+                                ? 'bg-charcoal border-dashed border-vermilion/45'
+                                : isFrontier
+                                  ? 'bg-charcoal border-lime/45'
+                                  : isAfter
+                                    ? 'bg-charcoal/70 border-border/80'
+                                    : 'bg-charcoal border-border hover:border-border/90'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -510,7 +585,7 @@ export function ReleaseDetailPage() {
                       </div>
                     </React.Fragment>
                   );
-                })}
+                }))}
               </div>
             )
           ) : (
@@ -560,8 +635,22 @@ export function ReleaseDetailPage() {
 
               <div>
                 <div className="text-[11px] font-mono uppercase tracking-wider text-steel">Critical Crux</div>
-                <div className={`text-base font-semibold font-mono mt-0.5 ${cruxStep ? 'text-vermilion' : 'text-bone'}`}>
-                  {cruxStep ? `Step ${cruxStep.position}` : 'None detected'}
+                <div className="flex items-center justify-between gap-2 mt-0.5">
+                  <div className={`text-base font-semibold font-mono ${cruxStep ? 'text-vermilion' : 'text-bone'}`}>
+                    {cruxStep ? `Step ${cruxStep.position}` : 'None detected'}
+                  </div>
+                  {cruxStep && (
+                    <a
+                      href={`#step-${cruxStep.position}`}
+                      onClick={() => {
+                        setTab('path');
+                        setStepFilter('ALL');
+                      }}
+                      className="text-[10px] font-mono text-vermilion/90 hover:text-vermilion hover:underline"
+                    >
+                      Jump →
+                    </a>
+                  )}
                 </div>
                 <div className="text-xs text-steel mt-0.5">
                   {cruxStep

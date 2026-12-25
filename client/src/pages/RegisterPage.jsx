@@ -36,8 +36,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-graphite bg-grid-subtle flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-graphite bg-grid-subtle bg-hero-glow flex flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md animate-panel-in">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex justify-center hover:opacity-90 transition">
             <BrandLogo size="lg" />
@@ -45,7 +45,7 @@ export function RegisterPage() {
           <p className="text-sm text-steel mt-3">Create a workspace to model your releases.</p>
         </div>
 
-        <div className="rounded-xl bg-charcoal border border-border p-7 shadow-panel">
+        <div className="rounded-2xl bg-charcoal border border-border p-7 panel-bevel">
           <h1 className="text-xl font-semibold text-bone mb-1">Create account</h1>
           <p className="text-xs text-steel mb-6">Your first workspace is created automatically.</p>
 

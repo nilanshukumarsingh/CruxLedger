@@ -5,29 +5,86 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0b0d0f;
+    background-color: #090b0e;
     color: #f2f1ec;
+    color-scheme: dark;
+  }
+
+  body {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   * {
-    border-color: #252a32;
+    border-color: #232831;
   }
 
   :focus-visible {
     outline: 2px solid #c6f135;
     outline-offset: 2px;
   }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0d10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #272d37;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a4252;
+  }
 }
 
 .bg-grid-subtle {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-hero-glow {
+  background:
+    radial-gradient(ellipse 62% 48% at 72% 24%, rgba(198, 241, 53, 0.09), transparent 70%),
+    radial-gradient(ellipse 42% 38% at 20% 18%, rgba(239, 68, 68, 0.05), transparent 70%);
+}
+
+.panel-bevel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+}
+
+.card-bevel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .frontier-glow {
-  box-shadow: 0 0 24px rgba(198, 241, 53, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(198, 241, 53, 0.35),
+    0 0 28px rgba(198, 241, 53, 0.18);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-panel-in {
+  animation: panelFadeIn 0.18s ease-out both;
 }
 
 @media print {
@@ -42,5 +99,6 @@
     background: #ffffff !important;
     border-color: #d1d5db !important;
     color: #111111 !important;
+    box-shadow: none !important;
   }
 }
