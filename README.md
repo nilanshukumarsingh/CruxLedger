@@ -43,6 +43,24 @@ CruxLedger turns release reversibility from a vague checklist into an executable
 
 The landing page (`/`) includes an **interactive live frontier simulator** for `REL-1042` where you can toggle compatibility, evidence, and `UNKNOWN` states directly in the browser before signing in.
 
+The screenshots below use synthetic records in an isolated local demo database.
+
+**Landing page and frontier simulator**
+
+![CruxLedger landing page and frontier simulator](docs/screenshots/cruxledger-landing.png)
+
+**Release safety dashboard**
+
+![CruxLedger dashboard showing ready and blocked releases](docs/screenshots/dashboard.png)
+
+**Release timeline and rollback frontier**
+
+![Release detail showing the rollback frontier, critical crux, and evidence](docs/screenshots/release-detail.png)
+
+**Recovery plan**
+
+![Recovery actions before and after the rollback frontier](docs/screenshots/recovery-plan.png)
+
 After seeding locally (`npm run seed`), sign in with:
 
 - **Email:** `demo@cruxledger.dev`
@@ -130,8 +148,11 @@ cruxledger/
 | `POST` | `/api/releases/:releaseId/analyze` | Force re-analysis & audit event |
 | `GET` | `/api/releases/:releaseId/recovery-plan` | Deterministic before/after frontier recovery plan |
 | `GET` | `/api/releases/:releaseId/audit` | Chronological audit events |
+| `GET` | `/api/health` | API and MongoDB readiness (`200` when connected, `503` otherwise) |
 
 Every workspace, service, release, step, and evidence endpoint verifies workspace membership server-side.
+
+Check the local API and database connection at `http://localhost:5000/api/health`. The response includes `dbConnected`; authentication or connectivity failures return `503` with a safe `dbErrorCode` and never include the MongoDB URI.
 
 ## Installation & Run Locally
 
@@ -160,7 +181,7 @@ npm run dev
 npm test
 ```
 
-Latest local run verified: **2 test files passed, 19 tests passed** (6 deterministic engine unit tests + 13 Supertest API integration tests).
+Latest local run verified: **2 test files passed, 20 tests passed** (6 deterministic engine unit tests + 14 Supertest API integration tests).
 
 ## Build for Production
 
