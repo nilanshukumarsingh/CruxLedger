@@ -79,8 +79,8 @@ export function StepEditorModal({ open, onClose, onSave, step = null, allSteps =
   const candidateDeps = allSteps.filter((s) => !step || String(s._id) !== String(step._id));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto" role="dialog" aria-modal="true">
-      <div className="w-full max-w-2xl rounded-xl bg-charcoal border border-border shadow-panel overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto" role="dialog" aria-modal="true">
+      <div className="w-full max-w-2xl rounded-2xl bg-charcoal border border-border panel-bevel animate-panel-in overflow-hidden my-8">
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <h2 className="font-semibold text-bone">
             {step ? `Edit Step ${step.position}` : 'Add Release Step'}

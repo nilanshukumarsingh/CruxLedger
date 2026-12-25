@@ -127,7 +127,7 @@ export function ServicesPage() {
             <Link
               key={svc._id}
               to={`/services/${svc._id}`}
-              className="group rounded-xl bg-charcoal border border-border p-5 hover:border-lime/40 transition flex flex-col justify-between"
+              className="group rounded-xl bg-charcoal border border-border card-bevel p-5 hover:border-lime/40 transition flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -178,8 +178,8 @@ export function ServicesPage() {
 
       {/* Create Service Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-xl bg-charcoal border border-border shadow-panel overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-2xl bg-charcoal border border-border panel-bevel animate-panel-in overflow-hidden">
             <div className="px-5 py-4 border-b border-border flex items-center justify-between">
               <h2 className="font-semibold text-bone">Create Service</h2>
               <button onClick={() => setShowModal(false)} className="text-steel hover:text-bone" aria-label="Close modal">

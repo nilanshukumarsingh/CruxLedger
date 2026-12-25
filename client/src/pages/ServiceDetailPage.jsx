@@ -82,7 +82,7 @@ export function ServiceDetailPage() {
         <div className="rounded-xl border border-vermilion/40 bg-vermilion/10 p-6 text-sm text-vermilion">{error}</div>
       ) : (
         <>
-          <div className="rounded-xl bg-charcoal border border-border p-6 mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-6 mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="text-2xl font-mono font-bold text-bone">{service.name}</h1>
@@ -156,8 +156,8 @@ export function ServiceDetailPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-xl bg-charcoal border border-border shadow-panel overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-2xl bg-charcoal border border-border panel-bevel animate-panel-in overflow-hidden">
             <div className="px-5 py-4 border-b border-border flex items-center justify-between">
               <h2 className="font-semibold text-bone">Create Release for {service?.name}</h2>
               <button onClick={() => setShowModal(false)} className="text-steel hover:text-bone" aria-label="Close">

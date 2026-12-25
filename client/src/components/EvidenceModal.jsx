@@ -37,8 +37,8 @@ export function EvidenceModal({ open, onClose, onSave, step }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg rounded-xl bg-charcoal border border-border shadow-panel overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+      <div className="w-full max-w-lg rounded-2xl bg-charcoal border border-border panel-bevel animate-panel-in overflow-hidden">
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-bone">Attach Evidence</h2>

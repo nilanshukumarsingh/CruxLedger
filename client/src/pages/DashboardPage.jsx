@@ -48,6 +48,16 @@ export function DashboardPage() {
     releasesWithIrreversibleSteps: 0,
   };
 
+  const filteredReleases = (data?.recentReleases || []).filter((rel) => {
+    if (!query.trim()) return true;
+    const q = query.trim().toLowerCase();
+    return (
+      rel.releaseKey.toLowerCase().includes(q) ||
+      rel.title.toLowerCase().includes(q) ||
+      rel.serviceName.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <AppLayout>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -91,7 +101,7 @@ export function DashboardPage() {
           { label: 'Blocked Releases', value: metrics.blockedReleases, icon: ShieldAlert, cls: 'text-vermilion' },
           { label: 'Unproven Claims', value: metrics.unprovenRecoveryClaims, icon: FileWarning, cls: 'text-amber' },
           {
-            label: 'Irreversible Steps',
+            label: 'Irreversible Releases',
             value: metrics.releasesWithIrreversibleSteps,
             icon: AlertOctagon,
             cls: 'text-vermilion',
@@ -150,17 +160,21 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {data.recentReleases
-                  .filter((rel) => {
-                    if (!query.trim()) return true;
-                    const q = query.trim().toLowerCase();
-                    return (
-                      rel.releaseKey.toLowerCase().includes(q) ||
-                      rel.title.toLowerCase().includes(q) ||
-                      rel.serviceName.toLowerCase().includes(q)
-                    );
-                  })
-                  .map((rel) => (
+                {filteredReleases.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 px-5 text-center text-sm text-steel">
+                      No releases match <span className="font-mono text-bone">"{query}"</span>.{' '}
+                      <button
+                        type="button"
+                        onClick={() => setQuery('')}
+                        className="text-lime font-mono hover:underline ml-1"
+                      >
+                        Clear filter
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredReleases.map((rel) => (
                   <tr key={rel._id} className="hover:bg-surface/40 transition group">
                     <td className="py-3.5 px-5">
                       <Link to={`/releases/${rel._id}`} className="block">
@@ -199,7 +213,7 @@ export function DashboardPage() {
                       {formatDateTime(rel.updatedAt)}
                     </td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>

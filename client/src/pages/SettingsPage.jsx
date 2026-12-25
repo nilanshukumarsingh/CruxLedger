@@ -14,7 +14,7 @@ export function SettingsPage() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="rounded-xl bg-charcoal border border-border p-6 space-y-4">
+        <div className="rounded-xl bg-charcoal border border-border card-bevel p-6 space-y-4">
           <h2 className="font-semibold text-bone">Profile</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-border">
@@ -32,7 +32,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-charcoal border border-border p-6 space-y-4">
+        <div className="rounded-xl bg-charcoal border border-border card-bevel p-6 space-y-4">
           <h2 className="font-semibold text-bone">Active Workspace</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-border">
