@@ -376,14 +376,13 @@ export function ReleaseDetailPage() {
 
                   return (
                     <React.Fragment key={sid}>
-                      {/* Strong horizontal ROLLBACK FRONTIER crossbar right before the critical crux */}
+                      {/* Bold Swiss Signal-Red ROLLBACK FRONTIER divider right before the critical crux */}
                       {isCrux && (
-                        <div className="py-4 flex items-center gap-3" role="separator" aria-label="Rollback frontier">
-                          <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/10 via-lime to-lime/30" />
-                          <div className="px-3.5 py-1 rounded border border-lime/60 bg-graphite text-lime font-mono text-[11px] font-bold tracking-[0.22em] frontier-glow">
-                            ROLLBACK FRONTIER
+                        <div className="py-3" role="separator" aria-label="Rollback frontier">
+                          <div className="bg-vermilion text-charcoal px-4 py-1.5 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-[0.18em]">
+                            <span>◆ Point of no return · Rollback frontier</span>
+                            <span>Before Step {step.position}</span>
                           </div>
-                          <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/30 via-lime to-lime/10" />
                         </div>
                       )}
 

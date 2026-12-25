@@ -4,29 +4,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        graphite: '#090B0E',
-        charcoal: '#111419',
-        surface: '#171B22',
-        border: '#232831',
-        bone: '#F2F1EC',
-        steel: '#8D96A5',
+        // Warm Swiss Architectural Ledger system
+        graphite: '#F4F1EA',   // Primary archival paper canvas
+        charcoal: '#FCFBF8',   // Crisp white ledger sheet
+        surface: '#ECE8DE',    // Recessed stone field / row tint
+        border: '#D3CDC0',     // 1px ruled ledger hairline
+        bone: '#151513',       // Deep carbon ink (primary text)
+        steel: '#5A564C',      // Muted ink (secondary text, AA+ contrast)
         lime: {
-          DEFAULT: '#C6F135',
-          dim: '#A8CE28',
+          DEFAULT: '#1B4332',  // Engineering forest green (safe / rollback / primary action)
+          dim: '#122E22',      // Darker hover green
         },
         amber: {
-          DEFAULT: '#F59E0B',
+          DEFAULT: '#9E4B0A',  // Burnt ochre (compensatable / warning)
         },
         vermilion: {
-          DEFAULT: '#EF4444',
+          DEFAULT: '#BC2F21',  // Swiss signal red (critical crux / irreversible)
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        panel: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 18px 48px -22px rgba(0,0,0,0.85)',
+        panel: '0 1px 2px rgba(21,21,19,0.06), 0 8px 24px -12px rgba(21,21,19,0.10)',
       },
     },
   },

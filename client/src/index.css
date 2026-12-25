@@ -5,21 +5,23 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #090b0e;
-    color: #f2f1ec;
-    color-scheme: dark;
+    background-color: #f4f1ea;
+    color: #151513;
+    color-scheme: light;
   }
 
   body {
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f4f1ea;
+    color: #151513;
   }
 
   * {
-    border-color: #232831;
+    border-color: #d3cdc0;
   }
 
   :focus-visible {
-    outline: 2px solid #c6f135;
+    outline: 2px solid #1b4332;
     outline-offset: 2px;
   }
 
@@ -28,63 +30,61 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0d10;
+    background: #ece8de;
   }
   ::-webkit-scrollbar-thumb {
-    background: #272d37;
-    border-radius: 999px;
+    background: #c2bba9;
+    border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a4252;
+    background: #a59d8a;
   }
 }
 
+/* Subtle horizontal ledger ruling — feels like an engineered specification sheet, not a tech-grid template */
 .bg-grid-subtle {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 44px 44px;
+  background-color: #f4f1ea;
 }
 
 .bg-hero-glow {
-  background:
-    radial-gradient(ellipse 62% 48% at 72% 24%, rgba(198, 241, 53, 0.09), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 20% 18%, rgba(239, 68, 68, 0.05), transparent 70%);
+  background-image: linear-gradient(to bottom, rgba(21, 21, 19, 0.025) 1px, transparent 1px);
+  background-size: 100% 36px;
 }
 
 .panel-bevel {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
-    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 1px 0 rgba(21, 21, 19, 0.04), 0 10px 30px -18px rgba(21, 21, 19, 0.14);
 }
 
 .card-bevel {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: 0 1px 0 rgba(21, 21, 19, 0.03);
 }
 
 .frontier-glow {
-  box-shadow:
-    0 0 0 1px rgba(198, 241, 53, 0.35),
-    0 0 28px rgba(198, 241, 53, 0.18);
+  box-shadow: none;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Ensure crisp dark-ink overlays on modal backdrops */
+.bg-black\/75 {
+  background-color: rgba(21, 21, 19, 0.45);
+}
+
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.99);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-panel-in {
-  animation: panelFadeIn 0.18s ease-out both;
+  animation: panelFadeIn 0.16s ease-out both;
 }
 
 @media print {

@@ -1,91 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  RotateCcw,
-  RefreshCw,
-  XCircle,
-  HelpCircle,
-  ShieldCheck,
-  GitBranch,
-  AlertTriangle,
-  CheckCircle2,
-  FileCheck2,
-  Terminal,
-  Lock,
-  Layers,
-  ChevronRight,
-  Activity,
-  Database,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { BrandLogo, LogoMark } from '../components/Logo.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
 const INITIAL_DEMO_STEPS = [
-  {
-    pos: 1,
-    title: 'Deploy API v2.8.0',
-    domain: 'APPLICATION',
-    reversibility: 'REVERSIBLE',
-    compatible: true,
-    evidenceRequired: true,
-    hasEvidence: true,
-  },
-  {
-    pos: 2,
-    title: 'Add nullable price_snapshot',
-    domain: 'DATABASE',
-    reversibility: 'REVERSIBLE',
-    compatible: true,
-    evidenceRequired: true,
-    hasEvidence: true,
-  },
-  {
-    pos: 3,
-    title: 'Backfill price snapshots',
-    domain: 'DATA',
-    reversibility: 'COMPENSATABLE',
-    compatible: true,
-    evidenceRequired: true,
-    hasEvidence: true,
-  },
-  {
-    pos: 4,
-    title: 'Enable dual writes',
-    domain: 'APPLICATION',
-    reversibility: 'REVERSIBLE',
-    compatible: true,
-    evidenceRequired: true,
-    hasEvidence: true,
-  },
-  {
-    pos: 5,
-    title: 'Switch reads to snapshot',
-    domain: 'CONFIG',
-    reversibility: 'REVERSIBLE',
-    compatible: true,
-    evidenceRequired: false,
-    hasEvidence: false,
-  },
-  {
-    pos: 6,
-    title: 'Drop legacy price column',
-    domain: 'DATABASE',
-    reversibility: 'FORWARD_ONLY',
-    compatible: false,
-    evidenceRequired: true,
-    hasEvidence: false,
-  },
-  {
-    pos: 7,
-    title: 'Activate billing webhook v2',
-    domain: 'EXTERNAL_EFFECT',
-    reversibility: 'IRREVERSIBLE',
-    compatible: false,
-    evidenceRequired: true,
-    hasEvidence: false,
-  },
+  { pos: 1, title: 'Deploy API v2.8.0', domain: 'APP', reversibility: 'REVERSIBLE', compatible: true, evidenceRequired: true, hasEvidence: true },
+  { pos: 2, title: 'Add nullable price_snapshot', domain: 'DB', reversibility: 'REVERSIBLE', compatible: true, evidenceRequired: true, hasEvidence: true },
+  { pos: 3, title: 'Backfill historical snapshots', domain: 'DATA', reversibility: 'COMPENSATABLE', compatible: true, evidenceRequired: true, hasEvidence: true },
+  { pos: 4, title: 'Enable dual writes', domain: 'APP', reversibility: 'REVERSIBLE', compatible: true, evidenceRequired: true, hasEvidence: true },
+  { pos: 5, title: 'Switch reads to snapshot', domain: 'CFG', reversibility: 'REVERSIBLE', compatible: true, evidenceRequired: false, hasEvidence: false },
+  { pos: 6, title: 'Drop legacy price column', domain: 'DB', reversibility: 'FORWARD_ONLY', compatible: false, evidenceRequired: true, hasEvidence: false },
+  { pos: 7, title: 'Activate billing webhook v2', domain: 'EXT', reversibility: 'IRREVERSIBLE', compatible: false, evidenceRequired: true, hasEvidence: false },
 ];
 
 function computeDemoAnalysis(steps) {
@@ -117,30 +43,21 @@ function computeDemoAnalysis(steps) {
       mode = s.reversibility === 'COMPENSATABLE' && !s.compatible ? 'COMPENSATE' : 'FIX_FORWARD';
       continue;
     }
-    if (!crossed) {
-      frontier = s;
-    }
+    if (!crossed) frontier = s;
   }
 
   const coverage = reqCount === 0 ? 100 : Math.round((verifiedCount / reqCount) * 100);
   const verdict = hasUnknown || verifiedCount < reqCount ? 'BLOCKED' : 'READY';
-  return { frontier, crux, mode, coverage, verdict, missingEvidence: reqCount - verifiedCount };
+  return { frontier, crux, mode, coverage, verdict };
 }
 
-function InteractiveFrontierPreview() {
+function InteractiveLedgerSheet() {
+  const [step4Unknown, setStep4Unknown] = useState(false);
   const [step6Compatible, setStep6Compatible] = useState(false);
   const [step6Evidence, setStep6Evidence] = useState(false);
   const [step7Evidence, setStep7Evidence] = useState(false);
-  const [step4Unknown, setStep4Unknown] = useState(false);
 
-  const isModified = step6Compatible || step6Evidence || step7Evidence || step4Unknown;
-
-  const reset = () => {
-    setStep6Compatible(false);
-    setStep6Evidence(false);
-    setStep7Evidence(false);
-    setStep4Unknown(false);
-  };
+  const isDirty = step4Unknown || step6Compatible || step6Evidence || step7Evidence;
 
   const steps = useMemo(
     () =>
@@ -157,57 +74,50 @@ function InteractiveFrontierPreview() {
         if (s.pos === 7) return { ...s, hasEvidence: step7Evidence };
         return s;
       }),
-    [step6Compatible, step6Evidence, step7Evidence, step4Unknown]
+    [step4Unknown, step6Compatible, step6Evidence, step7Evidence]
   );
 
   const result = useMemo(() => computeDemoAnalysis(steps), [steps]);
 
-  const iconFor = (rev) => {
-    if (rev === 'REVERSIBLE') return <RotateCcw className="w-3.5 h-3.5 text-lime" />;
-    if (rev === 'COMPENSATABLE') return <RefreshCw className="w-3.5 h-3.5 text-amber" />;
-    if (rev === 'FORWARD_ONLY') return <ArrowRight className="w-3.5 h-3.5 text-amber" />;
-    if (rev === 'IRREVERSIBLE') return <XCircle className="w-3.5 h-3.5 text-vermilion" />;
-    return <HelpCircle className="w-3.5 h-3.5 text-vermilion" />;
+  const reset = () => {
+    setStep4Unknown(false);
+    setStep6Compatible(false);
+    setStep6Evidence(false);
+    setStep7Evidence(false);
   };
 
   return (
-    <div className="rounded-2xl bg-charcoal border border-border/90 panel-bevel overflow-hidden animate-panel-in">
-      {/* Window header */}
-      <div className="px-4 py-3 border-b border-border bg-surface/70 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex gap-1.5 shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-vermilion/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-lime/80" />
-          </div>
-          <span className="font-mono text-xs text-bone/90 truncate">
-            REL-1042 <span className="text-steel">· checkout-api</span>{' '}
-            <span className="hidden sm:inline text-steel">(v2.7.4 → v2.8.0)</span>
-          </span>
+    <div className="bg-charcoal border border-bone/20 panel-bevel animate-panel-in">
+      {/* Ledger Header Strip */}
+      <div className="px-4 py-3 border-b border-bone/20 flex items-center justify-between gap-3 bg-surface/60">
+        <div className="font-mono text-[11px] text-bone flex items-center gap-2.5 min-w-0">
+          <span className="font-semibold tracking-wide">SHEET REL-1042</span>
+          <span className="text-border">/</span>
+          <span className="text-steel truncate">checkout-api · v2.7.4 → v2.8.0</span>
         </div>
         <span
-          className={`shrink-0 font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded border transition-colors ${
+          className={`shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 border ${
             result.verdict === 'READY'
-              ? 'bg-lime/10 text-lime border-lime/35'
-              : 'bg-vermilion/10 text-vermilion border-vermilion/35'
+              ? 'border-lime text-lime bg-lime/5'
+              : 'border-vermilion text-vermilion bg-vermilion/5'
           }`}
         >
           {result.verdict}
         </span>
       </div>
 
-      {/* Live metrics strip */}
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border bg-graphite/70">
-        <div className="px-4 py-2">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Frontier</div>
-          <div className="font-mono text-sm font-semibold text-lime mt-0.5 tabular-nums">
-            {result.frontier ? `Step ${result.frontier.pos}` : 'None'}
+      {/* Computed Output Strip */}
+      <div className="grid grid-cols-3 divide-x divide-border border-b border-border text-[11px] font-mono">
+        <div className="px-3.5 py-2.5">
+          <div className="text-[9px] uppercase tracking-[0.16em] text-steel">Rollback Safe</div>
+          <div className="text-sm font-semibold text-lime tabular-nums mt-0.5">
+            {result.frontier ? `Through #0${result.frontier.pos}` : 'None'}
           </div>
         </div>
-        <div className="px-4 py-2">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Recovery Mode</div>
+        <div className="px-3.5 py-2.5">
+          <div className="text-[9px] uppercase tracking-[0.16em] text-steel">Recovery Mode</div>
           <div
-            className={`font-mono text-sm font-semibold mt-0.5 ${
+            className={`text-sm font-semibold mt-0.5 ${
               result.mode === 'ROLLBACK'
                 ? 'text-lime'
                 : result.mode === 'COMPENSATE'
@@ -218,99 +128,82 @@ function InteractiveFrontierPreview() {
             {result.mode.replace('_', ' ')}
           </div>
         </div>
-        <div className="px-4 py-2">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">Evidence</div>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className={`font-mono text-sm font-semibold tabular-nums ${result.coverage === 100 ? 'text-lime' : 'text-amber'}`}>
-              {result.coverage}%
-            </span>
-            <div className="hidden sm:block flex-1 h-1.5 rounded-full bg-surface overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${result.coverage === 100 ? 'bg-lime' : 'bg-amber'}`}
-                style={{ width: `${result.coverage}%` }}
-              />
-            </div>
+        <div className="px-3.5 py-2.5">
+          <div className="text-[9px] uppercase tracking-[0.16em] text-steel">Evidence</div>
+          <div className={`text-sm font-semibold tabular-nums mt-0.5 ${result.coverage === 100 ? 'text-lime' : 'text-amber'}`}>
+            {result.coverage}%
           </div>
         </div>
       </div>
 
-      {/* Interactive Timeline with continuous vertical rail */}
-      <div className="relative px-3.5 py-2.5 space-y-0.5">
-        {steps.map((step, idx) => {
+      {/* Column Labels */}
+      <div className="grid grid-cols-[36px_1fr_auto] items-center px-3.5 py-1.5 border-b border-border text-[9px] font-mono uppercase tracking-[0.16em] text-steel bg-surface/35">
+        <span>No.</span>
+        <span>State Transition</span>
+        <span>Class / Proof</span>
+      </div>
+
+      {/* Ledger Rows */}
+      <div className="divide-y divide-border/80">
+        {steps.map((step) => {
           const isCrux = result.crux?.pos === step.pos;
           const isAfter = result.crux ? step.pos >= result.crux.pos : false;
-          const isLast = idx === steps.length - 1;
+          const revShort =
+            step.reversibility === 'REVERSIBLE'
+              ? 'REV'
+              : step.reversibility === 'COMPENSATABLE'
+                ? 'CMP'
+                : step.reversibility === 'FORWARD_ONLY'
+                  ? 'FWD'
+                  : step.reversibility === 'IRREVERSIBLE'
+                    ? 'IRR'
+                    : 'UNK';
+
+          const revColor =
+            step.reversibility === 'REVERSIBLE'
+              ? 'text-lime'
+              : step.reversibility === 'COMPENSATABLE' || step.reversibility === 'FORWARD_ONLY'
+                ? 'text-amber'
+                : 'text-vermilion';
+
           return (
             <React.Fragment key={step.pos}>
               {isCrux && (
-                <div className="py-1.5 flex items-center gap-2.5 relative z-10" aria-label="Rollback frontier line">
-                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/15 via-lime to-lime/40" />
-                  <span className="font-mono text-[10px] font-bold tracking-[0.22em] text-lime px-2.5 py-0.5 rounded border border-lime/50 bg-graphite frontier-glow">
-                    ROLLBACK FRONTIER
-                  </span>
-                  <div className="h-[2px] flex-1 bg-gradient-to-r from-lime/40 via-lime to-lime/15" />
+                <div
+                  className="bg-vermilion text-charcoal px-3.5 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] font-semibold"
+                  role="separator"
+                  aria-label="Rollback frontier line"
+                >
+                  <span>◆ Point of no return · Rollback frontier</span>
+                  <span>Before #0{step.pos}</span>
                 </div>
               )}
-              <div className="relative flex items-center gap-2.5">
-                {/* Rail column */}
-                <div className="relative flex flex-col items-center justify-center w-6 self-stretch shrink-0">
-                  {idx > 0 && (
-                    <span
-                      className={`w-[2px] flex-1 ${isAfter ? 'bg-border' : 'bg-lime/40'}`}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span
-                    className={`relative z-10 w-5 h-5 flex items-center justify-center font-mono text-[10px] font-semibold shrink-0 border transition-colors ${
-                      isCrux
-                        ? 'rotate-45 rounded-[3px] border-vermilion bg-vermilion/20 text-vermilion'
-                        : isAfter
-                          ? 'rounded-full border-border bg-surface text-steel'
-                          : 'rounded-full border-lime/60 bg-lime/10 text-lime'
-                    }`}
-                  >
-                    <span className={isCrux ? '-rotate-45' : ''}>{step.pos}</span>
-                  </span>
-                  {!isLast && (
-                    <span
-                      className={`w-[2px] flex-1 ${isAfter || isCrux ? 'bg-border' : 'bg-lime/40'}`}
-                      aria-hidden="true"
-                    />
-                  )}
+              <div
+                className={`grid grid-cols-[36px_1fr_auto] items-center gap-2 px-3.5 py-2.5 text-xs transition-colors ${
+                  isCrux
+                    ? 'bg-vermilion/[0.06]'
+                    : isAfter
+                      ? 'bg-surface/40 text-steel'
+                      : 'bg-charcoal text-bone'
+                }`}
+              >
+                <span className={`font-mono text-[11px] tabular-nums ${isCrux ? 'text-vermilion font-semibold' : 'text-steel'}`}>
+                  0{step.pos}
+                </span>
+                <div className="min-w-0">
+                  <div className={`font-medium truncate ${isAfter && !isCrux ? 'text-bone/75' : 'text-bone'}`}>
+                    {step.title}
+                  </div>
+                  <div className="font-mono text-[10px] text-steel flex items-center gap-2">
+                    <span>{step.domain}</span>
+                    {!step.compatible && <span className="text-vermilion">· breaks old ver</span>}
+                  </div>
                 </div>
-
-                {/* Step pill card */}
-                <div
-                  className={`flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-xs transition-all ${
-                    isCrux
-                      ? 'bg-vermilion/[0.09] border-vermilion/50 text-bone'
-                      : isAfter
-                        ? 'bg-surface/40 border-border/70 text-bone/75'
-                        : 'bg-surface border-border text-bone hover:border-lime/25'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="font-medium truncate flex items-center gap-2">
-                      <span>{step.title}</span>
-                      {isCrux && (
-                        <span className="hidden sm:inline font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-vermilion/20 text-vermilion border border-vermilion/30">
-                          Crux
-                        </span>
-                      )}
-                    </div>
-                    <div className="font-mono text-[10px] text-steel">{step.domain}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {step.evidenceRequired && !step.hasEvidence && (
-                      <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-vermilion/10 text-vermilion border border-vermilion/25">
-                        Missing proof
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-graphite border border-border">
-                      {iconFor(step.reversibility)}
-                      <span className="hidden sm:inline">{step.reversibility.replace('_', ' ')}</span>
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2 font-mono text-[10px] shrink-0">
+                  {step.evidenceRequired && !step.hasEvidence && (
+                    <span className="text-vermilion underline decoration-dotted underline-offset-2">no proof</span>
+                  )}
+                  <span className={`font-semibold tracking-wider w-8 text-right ${revColor}`}>{revShort}</span>
                 </div>
               </div>
             </React.Fragment>
@@ -318,75 +211,77 @@ function InteractiveFrontierPreview() {
         })}
       </div>
 
-      {/* Interactive Controls */}
-      <div className="px-3.5 py-3 border-t border-border bg-graphite/90">
+      {/* Inline Specimen Controls */}
+      <div className="px-3.5 py-3 border-t border-bone/20 bg-surface/60">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-steel">
-            Simulate release changes live
-          </div>
-          {isModified && (
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-steel">
+            Interactive specimen — flip constraints
+          </span>
+          {isDirty && (
             <button
               type="button"
               onClick={reset}
-              className="text-[10px] font-mono text-steel hover:text-lime transition"
+              className="inline-flex items-center gap-1 font-mono text-[10px] text-steel hover:text-bone transition"
             >
-              Reset demo
+              <RotateCcw className="w-2.5 h-2.5" /> Reset
             </button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
           <button
             type="button"
             onClick={() => setStep4Unknown((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
+            className={`px-2.5 py-1.5 border text-left transition flex items-center justify-between ${
               step4Unknown
-                ? 'bg-vermilion/15 border-vermilion/50 text-vermilion'
-                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
+                ? 'border-vermilion bg-vermilion/10 text-vermilion font-medium'
+                : 'border-border bg-charcoal text-bone hover:border-bone/40'
             }`}
           >
-            {step4Unknown ? '✓ Step 4 UNKNOWN' : 'Step 4 UNKNOWN'}
+            <span>#04 Unknown</span>
+            <span className="text-[10px]">{step4Unknown ? 'ON' : 'OFF'}</span>
           </button>
           <button
             type="button"
             onClick={() => setStep6Compatible((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
+            className={`px-2.5 py-1.5 border text-left transition flex items-center justify-between ${
               step6Compatible
-                ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
+                ? 'border-lime bg-lime/10 text-lime font-medium'
+                : 'border-border bg-charcoal text-bone hover:border-bone/40'
             }`}
           >
-            {step6Compatible ? '✓ Step 6 Old-ver OK' : 'Step 6 Compatible'}
+            <span>#06 Compatible</span>
+            <span className="text-[10px]">{step6Compatible ? 'YES' : 'NO'}</span>
           </button>
           <button
             type="button"
             onClick={() => setStep6Evidence((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
+            className={`px-2.5 py-1.5 border text-left transition flex items-center justify-between ${
               step6Evidence
-                ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
+                ? 'border-lime bg-lime/10 text-lime font-medium'
+                : 'border-border bg-charcoal text-bone hover:border-bone/40'
             }`}
           >
-            {step6Evidence ? '✓ Step 6 Proof' : '+ Step 6 Proof'}
+            <span>#06 Proof</span>
+            <span className="text-[10px]">{step6Evidence ? '✓' : '—'}</span>
           </button>
           <button
             type="button"
             onClick={() => setStep7Evidence((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-md text-[11px] font-mono border text-center whitespace-nowrap transition ${
+            className={`px-2.5 py-1.5 border text-left transition flex items-center justify-between ${
               step7Evidence
-                ? 'bg-lime/15 border-lime/50 text-lime'
-                : 'bg-surface border-border text-steel hover:text-bone hover:border-border/80'
+                ? 'border-lime bg-lime/10 text-lime font-medium'
+                : 'border-border bg-charcoal text-bone hover:border-bone/40'
             }`}
           >
-            {step7Evidence ? '✓ Step 7 Proof' : '+ Step 7 Proof'}
+            <span>#07 Proof</span>
+            <span className="text-[10px]">{step7Evidence ? '✓' : '—'}</span>
           </button>
         </div>
 
         {result.verdict === 'READY' && (
-          <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-md bg-lime/10 border border-lime/30 text-xs font-mono text-lime">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              Verdict flipped to READY — Rollback safe through Step {result.frontier?.pos || 0}.
-            </span>
+          <div className="mt-2.5 flex items-center gap-2 px-2.5 py-1.5 border border-lime bg-lime/10 font-mono text-[11px] text-lime">
+            <Check className="w-3.5 h-3.5 shrink-0" />
+            <span>READY — Rollback safe through Step 0{result.frontier?.pos || 0}.</span>
           </div>
         )}
       </div>
@@ -394,53 +289,86 @@ function InteractiveFrontierPreview() {
   );
 }
 
+const SPECS = [
+  {
+    idx: '01',
+    name: 'Rollback Frontier',
+    output: 'rollbackFrontierStepId',
+    desc: 'The exact final step after which redeploying the previous application binary still restores safe behavior with no data repair.',
+  },
+  {
+    idx: '02',
+    name: 'Critical Crux',
+    output: 'criticalCruxStepId',
+    desc: 'The earliest transition that breaks old-version compatibility or permanently destroys an existing recovery path.',
+  },
+  {
+    idx: '03',
+    name: 'Recovery Mode',
+    output: 'ROLLBACK | COMPENSATE | FIX_FORWARD | UNKNOWN',
+    desc: 'Explicitly classifies what remains possible after crossing the frontier. Unknown states are always treated as unsafe.',
+  },
+  {
+    idx: '04',
+    name: 'Evidence Gate',
+    output: 'evidenceCoverage (0–100%)',
+    desc: 'Refuses to mark a release READY when required verification artifacts are missing. Deleting evidence immediately flips the verdict.',
+  },
+];
+
 const COMPARISONS = [
-  { tool: 'Argo Rollouts', focus: 'Runtime canary / blue-green promotion for Kubernetes', diff: 'Models semantic reversibility across DB, data, code & external webhooks before rollout.' },
-  { tool: 'Flyway / Atlas', focus: 'Database schema migrations & SQL safety checks', diff: 'Treats DB migrations as one node inside a full cross-layer release graph.' },
-  { tool: 'Preflite', focus: 'Broad pre-deployment readiness checklists', diff: 'Derives an ordered rollback frontier from state transitions & DAG dependencies.' },
-  { tool: 'deploy-risk', focus: 'Rule-based diff risk scoring for PRs', diff: 'Reasons about recovery semantics and ordering instead of generic risk points.' },
-  { tool: 'incident.io', focus: 'Post-incident & during-incident investigation', diff: 'Prevents blind spots before the deployment begins, with deterministic recovery plans.' },
+  { tool: 'Argo Rollouts', focus: 'Runtime canary / blue-green promotion', diff: 'Models semantic reversibility across DB, data, code, and external webhooks before rollout.' },
+  { tool: 'Flyway / Atlas', focus: 'Database schema migrations', diff: 'Treats schema migrations as one node inside a cross-layer release graph.' },
+  { tool: 'Preflite', focus: 'Pre-deployment readiness checklists', diff: 'Computes an ordered rollback frontier from state transitions and DAG dependencies.' },
+  { tool: 'deploy-risk', focus: 'Diff-based PR risk scoring', diff: 'Reasons about recovery semantics and ordering instead of opaque point scores.' },
+  { tool: 'incident.io', focus: 'Post-incident investigation', diff: 'Establishes the point of no return before deployment begins.' },
 ];
 
 export function LandingPage() {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen bg-graphite text-bone bg-grid-subtle">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-graphite/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="hover:opacity-90 transition">
-            <BrandLogo />
-          </Link>
-          <nav className="hidden md:flex items-center gap-7 text-sm text-steel">
-            <a href="#problem" className="hover:text-bone transition">Why</a>
-            <a href="#how-it-works" className="hover:text-bone transition">Engine</a>
-            <a href="#architecture" className="hover:text-bone transition">Architecture</a>
+    <div className="min-h-screen bg-graphite text-bone">
+      {/* Top Edition Bar */}
+      <header className="sticky top-0 z-40 bg-graphite/95 backdrop-blur-sm border-b border-bone/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6">
+            <Link to="/" className="hover:opacity-80 transition">
+              <BrandLogo />
+            </Link>
+            <span className="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.18em] text-steel border-l border-border pl-6">
+              Release Reversibility Ledger
+            </span>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-7 font-mono text-[11px] uppercase tracking-[0.12em] text-steel">
+            <a href="#specification" className="hover:text-bone transition">Spec</a>
+            <a href="#position" className="hover:text-bone transition">Stack</a>
             <a href="#compare" className="hover:text-bone transition">Compare</a>
-            <a href="#security" className="hover:text-bone transition">Security</a>
+            <a href="#integrity" className="hover:text-bone transition">Integrity</a>
           </nav>
-          <div className="flex items-center gap-2.5">
+
+          <div className="flex items-center gap-3">
             {user ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-bone text-charcoal font-mono text-xs uppercase tracking-wider hover:bg-lime transition"
               >
-                Open Dashboard <ArrowRight className="w-4 h-4" />
+                Dashboard <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 rounded-md text-sm font-medium text-bone/90 hover:text-lime transition"
+                  className="font-mono text-xs uppercase tracking-wider text-steel hover:text-bone transition px-2 py-1.5"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-bone text-charcoal font-mono text-xs uppercase tracking-wider hover:bg-lime transition"
                 >
-                  Get started <ArrowRight className="w-4 h-4" />
+                  Start <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </>
             )}
@@ -448,336 +376,236 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section with Atmospheric Glow */}
-      <div className="bg-hero-glow border-b border-border/70">
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal/90 border border-border card-bevel text-xs font-mono text-lime">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse" />
-                Deterministic Reversibility Graph
+      {/* Hero Split — Editorial Typography + Interactive Ledger Sheet */}
+      <section className="border-b border-bone/15 bg-hero-glow">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-6 lg:pt-4 space-y-6">
+              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-vermilion flex items-center gap-2.5">
+                <span className="inline-block w-5 h-[1px] bg-vermilion" aria-hidden="true" />
+                <span>Pre-release safety instrument</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.03em] leading-[1.05] text-bone">
+              <h1 className="font-serif text-5xl sm:text-6xl lg:text-[68px] leading-[0.98] tracking-[-0.02em] text-bone">
                 Know exactly when a release stops being{' '}
-                <span className="text-lime">reversible.</span>
+                <em className="italic text-vermilion font-normal">reversible.</em>
               </h1>
 
-              <p className="text-base sm:text-[17px] text-steel leading-relaxed max-w-xl">
-                CI tells you if tests passed. Telemetry tells you if latency spiked.{' '}
-                <span className="text-bone font-medium">CruxLedger</span> models every state-changing step as a
-                dependency DAG and computes your exact{' '}
-                <span className="font-mono text-lime text-[15px]">ROLLBACK FRONTIER</span>, critical crux, recovery
-                mode, and missing proof — before you deploy.
+              <p className="text-[16px] text-steel leading-relaxed max-w-lg">
+                CI proves tests passed. Telemetry proves latency rose. Neither tells you the exact deployment
+                step after which rolling back to the previous binary stops working. CruxLedger computes that
+                boundary deterministically from your state-transition graph.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   to={user ? '/dashboard' : '/register'}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition shadow-[0_0_24px_rgba(198,241,53,0.2)]"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-lime text-charcoal font-mono text-xs font-medium uppercase tracking-[0.12em] hover:bg-lime-dim transition"
                 >
-                  {user ? 'Go to Workspace' : 'Model your first release'}
-                  <ArrowRight className="w-4 h-4" />
+                  {user ? 'Open workspace' : 'Create release ledger'}
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-charcoal border border-border card-bevel text-bone font-medium text-sm hover:border-lime/50 transition"
+                  className="inline-flex items-center gap-2 px-5 py-3 border border-bone/30 bg-charcoal text-bone font-mono text-xs uppercase tracking-[0.12em] hover:border-bone transition"
                 >
-                  <Terminal className="w-4 h-4 text-lime" />
-                  Explore REL-1042 Demo
+                  Inspect REL-1042
                 </Link>
               </div>
 
-              <div className="pt-5 grid grid-cols-3 gap-6 max-w-md border-t border-border/80">
+              {/* Quiet Technical Facts */}
+              <div className="pt-6 border-t border-border grid grid-cols-3 gap-6 max-w-md font-mono">
                 <div>
-                  <div className="font-mono text-sm font-semibold text-bone">0 LLMs</div>
-                  <div className="text-xs text-steel mt-0.5">Deterministic core</div>
+                  <div className="text-xs font-semibold text-bone">ZERO LLMs</div>
+                  <div className="text-[11px] text-steel mt-0.5">Pure DAG engine</div>
                 </div>
                 <div>
-                  <div className="font-mono text-sm font-semibold text-bone">DAG</div>
-                  <div className="text-xs text-steel mt-0.5">Cycle-checked graph</div>
+                  <div className="text-xs font-semibold text-bone">KAHN SORT</div>
+                  <div className="text-[11px] text-steel mt-0.5">Cycle-checked</div>
                 </div>
                 <div>
-                  <div className="font-mono text-sm font-semibold text-bone">100%</div>
-                  <div className="text-xs text-steel mt-0.5">Explainable verdict</div>
+                  <div className="text-xs font-semibold text-bone">AUDITED</div>
+                  <div className="text-[11px] text-steel mt-0.5">Before / after log</div>
                 </div>
               </div>
             </div>
 
+            {/* Right Interactive Ledger Specimen */}
             <div className="lg:col-span-6">
-              <InteractiveFrontierPreview />
+              <InteractiveLedgerSheet />
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      {/* The Blind Spot */}
-      <section id="problem" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-3 gap-4">
+      {/* The Gap — 3-Column Hairline Statement */}
+      <section className="border-b border-bone/15 bg-charcoal">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {[
-            {
-              icon: CheckCircle2,
-              label: 'CI Pipeline',
-              answer: '“All unit and integration tests passed.”',
-              gap: 'Cannot tell you whether Step 6 breaks v2.7.4 compatibility.',
-            },
-            {
-              icon: Database,
-              label: 'Migration Linter',
-              answer: '“This SQL script contains a DROP COLUMN.”',
-              gap: 'Doesn’t model backfills, dual writes, or external webhooks.',
-            },
-            {
-              icon: Activity,
-              label: 'Observability',
-              answer: '“Checkout p99 latency increased by 4×.”',
-              gap: 'Tells you something broke — not whether rollback is still safe.',
-            },
-          ].map(({ icon: Icon, label, answer, gap }) => (
-            <div key={label} className="rounded-xl bg-charcoal border border-border card-bevel p-5">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-steel mb-2">
-                <Icon className="w-3.5 h-3.5 text-steel" />
-                <span>{label}</span>
+            { num: 'A', label: 'CI Pipeline', quote: '“All tests passed.”', miss: 'Cannot detect whether step 6 destroys the data contract required by v2.7.4.' },
+            { num: 'B', label: 'SQL Migration Linter', quote: '“Contains DROP COLUMN.”', miss: 'Ignores backfills, dual-write feature flags, queue envelopes, and billing webhooks.' },
+            { num: 'C', label: 'Observability', quote: '“Checkout p99 spiked 4×.”', miss: 'Tells you something broke — never whether redeploying the prior build is safe.' },
+          ].map((item) => (
+            <div key={item.num} className="py-8 md:px-7 first:md:pl-0 last:md:pr-0">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-steel mb-2">
+                ({item.num}) {item.label}
               </div>
-              <div className="text-sm font-medium text-bone">{answer}</div>
-              <p className="text-xs text-steel mt-2 leading-relaxed border-t border-border/70 pt-2.5">
-                <span className="text-vermilion font-mono mr-1">×</span>
-                {gap}
-              </p>
+              <div className="font-serif text-2xl text-bone">{item.quote}</div>
+              <p className="text-xs text-steel leading-relaxed mt-2">{item.miss}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Core Mechanism */}
-      <section id="how-it-works" className="border-t border-border bg-charcoal/40 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">
-              Not a checklist. An executable model.
-            </div>
-            <h2 className="text-3xl font-bold tracking-tight">Four deterministic outputs for every release.</h2>
-            <p className="text-steel mt-3">
-              No opaque risk score. Every verdict comes straight from step recovery semantics, dependency
-              propagation, and attached verification evidence.
+      {/* Specification Table (01–04) */}
+      <section id="specification" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="grid lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel mb-2">Specification</div>
+            <h2 className="font-serif text-4xl leading-tight text-bone">
+              Four deterministic outputs. No risk score theater.
+            </h2>
+            <p className="text-sm text-steel mt-4 leading-relaxed">
+              Every verdict is reproducible from the exact same inputs: step recovery class, compatibility flag,
+              dependency edges, and attached evidence.
             </p>
           </div>
+          <div className="lg:col-span-8 border-t border-bone/20 divide-y divide-border">
+            {SPECS.map((s) => (
+              <div key={s.idx} className="py-6 grid sm:grid-cols-[48px_200px_1fr] gap-3 sm:gap-5 items-baseline">
+                <span className="font-mono text-xs text-vermilion font-medium">{s.idx}</span>
+                <div>
+                  <div className="font-semibold text-bone">{s.name}</div>
+                  <div className="font-mono text-[10px] text-steel mt-0.5 break-words">{s.output}</div>
+                </div>
+                <p className="text-sm text-steel leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* Where It Sits — Typographic Blueprint */}
+      <section id="position" className="border-y border-bone/15 bg-charcoal py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel mb-6">
+            Position in the delivery chain
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 border border-border divide-y sm:divide-y-0 sm:divide-x divide-border">
             {[
-              {
-                icon: GitBranch,
-                title: 'Rollback Frontier',
-                body: 'The exact last step after which redeploying the previous application version safely restores prior behavior.',
-                accent: 'text-lime',
-              },
-              {
-                icon: AlertTriangle,
-                title: 'Critical Crux',
-                body: 'The earliest state transition that breaks old-version compatibility or destroys an available recovery path.',
-                accent: 'text-vermilion',
-              },
-              {
-                icon: Layers,
-                title: 'Recovery Mode',
-                body: 'Explicitly classifies post-frontier recovery as ROLLBACK, COMPENSATE, FIX FORWARD, or UNKNOWN.',
-                accent: 'text-amber',
-              },
-              {
-                icon: FileCheck2,
-                title: 'Evidence Gating',
-                body: 'Blocks readiness when required verification artifacts are missing or any step has UNKNOWN recoverability.',
-                accent: 'text-lime',
-              },
-            ].map(({ icon: Icon, title, body, accent }) => (
+              { step: '01', tool: 'CodeZero / PR Review', role: 'Understand what changes', active: false },
+              { step: '02', tool: 'CruxLedger', role: 'Verify whether you can undo it', active: true },
+              { step: '03', tool: 'CI/CD · Argo · K8s', role: 'Execute the deployment', active: false },
+              { step: '04', tool: 'Drasil · Shankh · Alerts', role: 'Observe and respond', active: false },
+            ].map((node) => (
               <div
-                key={title}
-                className="rounded-xl bg-charcoal border border-border card-bevel p-6 hover:border-lime/35 transition"
+                key={node.step}
+                className={`p-6 ${node.active ? 'bg-lime text-charcoal' : 'bg-charcoal text-bone'}`}
               >
-                <div className={`w-10 h-10 rounded-lg bg-surface border border-border flex items-center justify-center mb-4 ${accent}`}>
-                  <Icon className="w-5 h-5" />
+                <div className={`font-mono text-[10px] tracking-[0.18em] uppercase ${node.active ? 'text-charcoal/70' : 'text-steel'}`}>
+                  Step {node.step}{node.active ? ' · This instrument' : ''}
                 </div>
-                <h3 className="font-semibold text-bone mb-2">{title}</h3>
-                <p className="text-sm text-steel leading-relaxed">{body}</p>
+                <div className={`font-mono text-sm font-semibold mt-3 ${node.active ? 'text-charcoal' : 'text-bone'}`}>
+                  {node.tool}
+                </div>
+                <div className={`text-sm mt-1 ${node.active ? 'text-charcoal/85' : 'text-steel'}`}>
+                  {node.role}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Strategic Pipeline / Architecture */}
-      <section id="architecture" className="border-t border-border py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-10">
-            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">Where CruxLedger sits</div>
-            <h2 className="text-3xl font-bold tracking-tight">Between understanding change and executing it.</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-4 items-stretch">
-            {[
-              { step: '01', name: 'Code Intelligence', tool: 'CodeZero / PR Review', desc: 'Understand what code and schema will change.', active: false },
-              { step: '02', name: 'Reversibility Model', tool: 'CruxLedger', desc: 'Compute whether you can safely undo it.', active: true },
-              { step: '03', name: 'Deployment Engine', tool: 'CI/CD · Argo · K8s', desc: 'Execute the release pipeline safely.', active: false },
-              { step: '04', name: 'Observability', tool: 'Drasil · Shankh · Alerts', desc: 'Monitor production and trigger recovery.', active: false },
-            ].map((node, idx) => (
-              <React.Fragment key={node.name}>
-                <div
-                  className={`rounded-xl p-5 border card-bevel ${
-                    node.active
-                      ? 'bg-lime/[0.06] border-lime/50 frontier-glow'
-                      : 'bg-charcoal border-border'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-mono text-xs text-steel">{node.step}</span>
-                    {node.active && (
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-lime text-graphite font-semibold inline-flex items-center gap-1">
-                        <Sparkles className="w-2.5 h-2.5" />
-                        CORE
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-semibold text-bone">{node.name}</div>
-                  <div className={`font-mono text-xs mt-0.5 ${node.active ? 'text-lime' : 'text-steel'}`}>
-                    {node.tool}
-                  </div>
-                  <p className="text-sm text-steel mt-2 leading-relaxed">{node.desc}</p>
-                </div>
-                {idx < 3 && (
-                  <div className="hidden lg:flex items-center justify-center text-lime/70">
-                    <ChevronRight className="w-5 h-5" />
-                  </div>
-                )}
-              </React.Fragment>
-            ))}
+      {/* Comparison Ledger */}
+      <section id="compare" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel mb-2">Adjacent tools</div>
+            <h2 className="font-serif text-4xl text-bone">What CruxLedger replaces — and what it doesn’t.</h2>
           </div>
         </div>
-      </section>
 
-      {/* Comparison Table */}
-      <section id="compare" className="border-t border-border bg-charcoal/40 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <div className="font-mono text-xs uppercase tracking-[0.18em] text-lime mb-2">Differentiation</div>
-            <h2 className="text-3xl font-bold tracking-tight">Built for a gap adjacent tools leave open.</h2>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-border bg-charcoal card-bevel">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-surface/60 text-[11px] font-mono uppercase tracking-wider text-steel">
-                  <th className="py-3.5 px-5">Product / Approach</th>
-                  <th className="py-3.5 px-5">Primary Focus</th>
-                  <th className="py-3.5 px-5 text-lime">Where CruxLedger Differs</th>
+        <div className="overflow-x-auto border-t border-b border-bone/20">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-bone/15 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
+                <th className="py-3 pr-6">Tool / Category</th>
+                <th className="py-3 px-6">Primary Job</th>
+                <th className="py-3 pl-6 text-vermilion">CruxLedger Difference</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-sm">
+              {COMPARISONS.map((row) => (
+                <tr key={row.tool} className="hover:bg-surface/60 transition">
+                  <td className="py-4 pr-6 font-mono text-xs font-semibold text-bone whitespace-nowrap">{row.tool}</td>
+                  <td className="py-4 px-6 text-steel">{row.focus}</td>
+                  <td className="py-4 pl-6 text-bone">{row.diff}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border text-sm">
-                {COMPARISONS.map((row) => (
-                  <tr key={row.tool} className="hover:bg-surface/40 transition">
-                    <td className="py-4 px-5 font-mono font-medium text-bone whitespace-nowrap">{row.tool}</td>
-                    <td className="py-4 px-5 text-steel">{row.focus}</td>
-                    <td className="py-4 px-5 text-bone/90">{row.diff}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Security & Engineering */}
-      <section id="security" className="border-t border-border py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-charcoal border border-border panel-bevel p-8 sm:p-10 grid md:grid-cols-2 gap-8 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-lime mb-3">
-                <Lock className="w-3.5 h-3.5" />
-                Engineered for real teams
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Real persistence, real authorization, real audit trail.
-              </h2>
-              <p className="text-steel mt-3 leading-relaxed">
-                Every mutation persists to MongoDB, enforces server-side workspace RBAC, validates the step DAG against
-                cycles and cross-release references, and records before/after diffs in an append-only audit timeline.
-              </p>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-3 font-mono text-xs">
-              {[
-                'bcrypt + httpOnly JWT auth',
-                'Workspace-scoped RBAC',
-                'Zod request validation',
-                'Helmet + CORS + rate limits',
-                'Kahn topological DAG sort',
-                'Deterministic recovery plan',
-                'Append-only audit events',
-                '19 Vitest + Supertest specs',
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-surface border border-border card-bevel text-bone/90">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-lime shrink-0" />
-                  <span>{item}</span>
-                </div>
               ))}
-            </div>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Engineering Integrity Colophon */}
+      <section id="integrity" className="border-t border-bone/15 bg-surface/50 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel mb-2">Integrity</div>
+            <h2 className="font-serif text-3xl text-bone">Built like a real operations tool, not a mockup.</h2>
+          </div>
+          <div className="md:col-span-7 grid sm:grid-cols-2 gap-x-8 gap-y-2.5 font-mono text-xs text-bone/90">
+            {[
+              '— MongoDB persistence & Mongoose schemas',
+              '— bcrypt + httpOnly JWT authentication',
+              '— Server-side workspace RBAC on every route',
+              '— Zod input & ObjectId validation',
+              '— Kahn DAG sort with cycle rejection',
+              '— Append-only audit log with diffs',
+              '— JSON, Markdown & print recovery plans',
+              '— 19 passing Vitest + Supertest specs',
+            ].map((line) => (
+              <div key={line}>{line}</div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="border-t border-border bg-charcoal/50 py-16">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="inline-flex justify-center mb-5">
-            <LogoMark className="w-12 h-12" />
+      {/* Quiet Final Action & Colophon Footer */}
+      <footer className="border-t border-bone/20 bg-graphite">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4">
+            <LogoMark className="w-9 h-9 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-serif text-2xl text-bone">Stop guessing where rollback ends.</div>
+              <div className="font-mono text-xs text-steel mt-1">
+                Seeded demo: <span className="text-bone">demo@cruxledger.dev</span> · Workspace: Northstar Commerce
+              </div>
+            </div>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Stop guessing where rollback ends.
-          </h2>
-          <p className="text-steel mt-3 max-w-xl mx-auto">
-            Sign in with the seeded Northstar Commerce demo workspace to inspect{' '}
-            <span className="font-mono text-bone">REL-1042</span>, delete evidence, reorder steps, and watch the
-            frontier recalculate live.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to={user ? '/dashboard' : '/register'}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-lime text-graphite font-semibold text-sm hover:bg-lime-dim transition shadow-[0_0_24px_rgba(198,241,53,0.18)]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-bone text-charcoal font-mono text-xs uppercase tracking-[0.12em] hover:bg-lime transition"
             >
-              Start modeling releases <ArrowRight className="w-4 h-4" />
+              Open ledger <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-surface border border-border card-bevel text-bone font-medium text-sm hover:border-lime/40 transition"
-            >
-              <ShieldCheck className="w-4 h-4 text-lime" />
-              Sign in to demo
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-steel">
-          <div className="flex items-center gap-3">
-            <BrandLogo size="sm" />
-            <span className="hidden sm:inline text-border">|</span>
-            <span>Every release changes state. Know which changes you can undo.</span>
-          </div>
-          <div className="flex items-center gap-5 font-mono">
             <a
               href="https://github.com/nilanshukumarsingh/CruxLedger"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-lime transition"
+              className="px-4 py-2.5 border border-border font-mono text-xs uppercase tracking-[0.12em] text-steel hover:text-bone hover:border-bone transition"
             >
               GitHub
             </a>
-            <Link to="/login" className="hover:text-lime transition">
-              Sign in
-            </Link>
-            <Link to="/register" className="hover:text-lime transition">
-              Register
-            </Link>
+          </div>
+        </div>
+        <div className="border-t border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-steel">
+            <span>CruxLedger — Every release changes state.</span>
+            <span>No LLMs · Deterministic core · MIT</span>
           </div>
         </div>
       </footer>
