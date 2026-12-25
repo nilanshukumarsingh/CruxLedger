@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { env } from './config/env.js';
+import { env } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { User, Workspace, Service, Release, ReleaseStep, Evidence, AuditEvent } from '../models/index.js';
 import { recomputeAndPersistAnalysis } from '../services/analysisService.js';
