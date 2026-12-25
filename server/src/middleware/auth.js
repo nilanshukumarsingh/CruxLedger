@@ -9,20 +9,22 @@ export function signToken(userId) {
 }
 
 export function setAuthCookie(res, token) {
+  const sameSite = process.env.COOKIE_SAME_SITE || (process.env.VERCEL ? 'lax' : env.isProd ? 'none' : 'lax');
   res.cookie(env.cookieName, token, {
     httpOnly: true,
     secure: env.cookieSecure,
-    sameSite: env.isProd ? 'none' : 'lax',
+    sameSite,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/',
   });
 }
 
 export function clearAuthCookie(res) {
+  const sameSite = process.env.COOKIE_SAME_SITE || (process.env.VERCEL ? 'lax' : env.isProd ? 'none' : 'lax');
   res.clearCookie(env.cookieName, {
     httpOnly: true,
     secure: env.cookieSecure,
-    sameSite: env.isProd ? 'none' : 'lax',
+    sameSite,
     path: '/',
   });
 }
